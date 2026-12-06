@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import api from "../../config/api";
-  // ← your global API
-import "./RecruiterDashboard.css";       // keep your styling
+import "./RecruiterDashboard.css";
 
 export default function RecruiterOverview() {
   const [stats, setStats] = useState({
@@ -38,8 +37,7 @@ export default function RecruiterOverview() {
       <div className="cd-welcome-card">
         <h2 className="cd-welcome-title">Welcome back, Recruiter 👋</h2>
         <p className="cd-welcome-text">
-          Here’s your hiring activity summary. Manage jobs, track applications,
-          and post new opportunities with ease.
+          Here’s a quick summary of your hiring activity.
         </p>
       </div>
 

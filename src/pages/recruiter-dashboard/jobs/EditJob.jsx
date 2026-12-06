@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import api from "../../../config/api";
 import "../RecruiterDashboard.css";
+import { toTitleCase, cleanText, cleanLine, toList, formatByRule } from "../utils/formatText";
 
 export default function EditJob() {
   const { id } = useParams();
@@ -41,9 +42,11 @@ export default function EditJob() {
           salary_range: res.data.salary_range || "",
           experience_range: res.data.experience_range || "",
           full_description: res.data.full_description || "",
-          responsibilities: res.data.responsibilities?.join(", ") || "",
+          responsibilities: (res.data.responsibilities || []).join("\n"),
           skills: res.data.skills?.join(", ") || "",
-          eligible_degrees: res.data.eligible_degrees || "",
+          eligible_degrees: Array.isArray(res.data.eligible_degrees)
+            ? res.data.eligible_degrees.join(", ")
+            : res.data.eligible_degrees || "",
           application_deadline: res.data.application_deadline || "",
         });
       } catch (err) {
@@ -57,6 +60,24 @@ export default function EditJob() {
   const handleChange = (e) =>
     setForm({ ...form, [e.target.name]: e.target.value });
 
+  // Clean up pasted / typed content as soon as the recruiter leaves a field
+  const RULES = {
+    title: "title",
+    category: "title",
+    location: "title",
+    salary_range: "line",
+    experience_range: "line",
+    full_description: "text",
+    responsibilities: "list",
+    skills: "titlelist",
+    eligible_degrees: "titlelist",
+  };
+  const handleBlur = (e) => {
+    const { name, value } = e.target;
+    const rule = RULES[name];
+    if (rule) setForm((prev) => ({ ...prev, [name]: formatByRule(rule, value) }));
+  };
+
   // Submit Edited Job
   const handleSubmit = async () => {
     setSaving(true);
@@ -64,22 +85,16 @@ export default function EditJob() {
 
     try {
       const payload = {
-        title: form.title,
-        category: form.category,
-        location: form.location,
+        title: toTitleCase(form.title),
+        category: toTitleCase(form.category),
+        location: toTitleCase(form.location),
         employment_type: form.employment_type,
-        salary_range: form.salary_range,
-        experience_range: form.experience_range,
-        full_description: form.full_description,
-        responsibilities: form.responsibilities
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
-        skills: form.skills
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
-        eligible_degrees: form.eligible_degrees,
+        salary_range: cleanLine(form.salary_range),
+        experience_range: cleanLine(form.experience_range),
+        full_description: cleanText(form.full_description),
+        responsibilities: toList(form.responsibilities),
+        skills: toList(form.skills, { title: true }),
+        eligible_degrees: toList(form.eligible_degrees, { title: true }),
         application_deadline: form.application_deadline || null,
       };
 
@@ -123,7 +138,7 @@ export default function EditJob() {
             <input
               name="title"
               value={form.title}
-              onChange={handleChange}
+              onChange={handleChange} onBlur={handleBlur}
               className="rd-input"
             />
           </div>
@@ -133,7 +148,7 @@ export default function EditJob() {
             <input
               name="category"
               value={form.category}
-              onChange={handleChange}
+              onChange={handleChange} onBlur={handleBlur}
               className="rd-input"
             />
           </div>
@@ -143,7 +158,7 @@ export default function EditJob() {
             <input
               name="location"
               value={form.location}
-              onChange={handleChange}
+              onChange={handleChange} onBlur={handleBlur}
               className="rd-input"
             />
           </div>
@@ -170,7 +185,7 @@ export default function EditJob() {
             <input
               name="salary_range"
               value={form.salary_range}
-              onChange={handleChange}
+              onChange={handleChange} onBlur={handleBlur}
               className="rd-input"
             />
           </div>
@@ -180,7 +195,7 @@ export default function EditJob() {
             <input
               name="experience_range"
               value={form.experience_range}
-              onChange={handleChange}
+              onChange={handleChange} onBlur={handleBlur}
               className="rd-input"
             />
           </div>
@@ -190,17 +205,17 @@ export default function EditJob() {
             <textarea
               name="full_description"
               value={form.full_description}
-              onChange={handleChange}
+              onChange={handleChange} onBlur={handleBlur}
               className="rd-textarea"
             />
           </div>
 
           <div className="rd-form-group rd-full">
-            <label className="rd-label">Responsibilities (comma separated)</label>
+            <label className="rd-label">Responsibilities (one point per line)</label>
             <textarea
               name="responsibilities"
               value={form.responsibilities}
-              onChange={handleChange}
+              onChange={handleChange} onBlur={handleBlur}
               className="rd-textarea"
             />
           </div>
@@ -210,7 +225,7 @@ export default function EditJob() {
             <input
               name="skills"
               value={form.skills}
-              onChange={handleChange}
+              onChange={handleChange} onBlur={handleBlur}
               className="rd-input"
             />
           </div>
@@ -220,7 +235,7 @@ export default function EditJob() {
             <input
               name="eligible_degrees"
               value={form.eligible_degrees}
-              onChange={handleChange}
+              onChange={handleChange} onBlur={handleBlur}
               className="rd-input"
             />
           </div>

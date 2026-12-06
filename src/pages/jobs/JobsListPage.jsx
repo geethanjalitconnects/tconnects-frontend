@@ -1,10 +1,107 @@
+// JobsListPage.jsx - v3 (teal hero + new job card). If you do not see this line at the top of your file, the old file is still in place.
 import React, { useEffect, useState, useContext, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import api from "../../config/api";
 import { useSavedJobs } from "../../context/SavedJobsContext";
 import { AuthContext } from "../../context/AuthContext";
 import Pagination from "../../components/Pagination";
 import "./JobsListPage.css";
+
+/* how many skill tags a card shows before it collapses the rest into "+N more" */
+const MAX_TAGS = 5;
+
+/* ------------------------------------------------------------------
+   Small helpers. Some jobs arrive with raw values ("2-4", "4-6",
+   "full_time") instead of the *_display versions, so we tidy them up.
+------------------------------------------------------------------- */
+const isNumeric = (v) => /^[\d\s.+\-–]+$/.test(String(v));
+const fmtExperience = (v) => (isNumeric(v) ? `${String(v).trim()} years` : String(v));
+const fmtSalary = (v) => (isNumeric(v) ? `${String(v).trim()} LPA` : String(v));
+const fmtType = (v) => String(v).replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+
+/* ---------- icons ---------- */
+const SearchIcon = () => (
+  <svg className="jl-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+);
+const ArrowIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
+);
+const BriefcaseIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v11H3z" /><path d="M9 8V5h6v3" /></svg>
+);
+const ClockIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+);
+
+/* ------------------------------------------------------------------
+   One job card. Kept in this file so the page stays easy to read.
+------------------------------------------------------------------- */
+function JobCard({ job, saved, onOpen, onSave }) {
+  const experience =
+    job.experience_range_display || (job.experience_range ? fmtExperience(job.experience_range) : "");
+  const salary =
+    job.salary_range_display || (job.salary_range ? fmtSalary(job.salary_range) : "");
+  const type =
+    job.employment_type_display || (job.employment_type ? fmtType(job.employment_type) : "");
+
+  const skills = job.skills || [];
+  const shownSkills = skills.slice(0, MAX_TAGS);
+  const hiddenSkills = skills.slice(MAX_TAGS);
+
+  const initial = (job.company_name || "?").trim().charAt(0).toUpperCase() || "?";
+
+  return (
+    <article className="jl-card">
+      <div className="jl-card-top">
+        <div className="jl-logo" aria-hidden="true">{initial}</div>
+
+        <div className="jl-card-head">
+          <h2 className="jl-card-title">{job.title}</h2>
+          <p className="jl-company">{job.company_name}</p>
+        </div>
+
+        <div className="jl-actions">
+          <button type="button" className="jl-view" onClick={() => onOpen(job)}>
+            View Details
+          </button>
+          <button
+            type="button"
+            className={`jl-save${saved ? " is-saved" : ""}`}
+            aria-pressed={saved}
+            onClick={() => onSave(job.id)}
+          >
+            {saved ? "Saved" : "Save Job"}
+          </button>
+        </div>
+      </div>
+
+      {(experience || salary || type) && (
+        <ul className="jl-meta">
+          {experience && <li><BriefcaseIcon />{experience}</li>}
+          {salary && <li><span className="jl-rupee" aria-hidden="true">₹</span>{salary}</li>}
+          {type && <li><ClockIcon />{type}</li>}
+        </ul>
+      )}
+
+      <p className="jl-desc">
+        {job.short_description || "Job description not provided."}
+      </p>
+
+      {skills.length > 0 && (
+        <div className="jl-tags">
+          {shownSkills.map((skill, idx) => (
+            <span key={`${skill}-${idx}`}>{skill}</span>
+          ))}
+          {hiddenSkills.length > 0 && (
+            <span className="jl-more" title={hiddenSkills.join(", ")}>
+              +{hiddenSkills.length} more
+            </span>
+          )}
+        </div>
+      )}
+    </article>
+  );
+}
 
 export default function JobsListPage() {
   const [jobs, setJobs] = useState([]);
@@ -13,9 +110,25 @@ export default function JobsListPage() {
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
 
-  const [search, setSearch] = useState("");
-  const [location, setLocation] = useState("");
-  const [category, setCategory] = useState("");
+  // Filters can be set from the URL: /jobs?search=&location=&category=
+  // (?q= is what the SearchAction in index.html's structured data sends.)
+  const [searchParams] = useSearchParams();
+  const urlSearch = searchParams.get("search") ?? searchParams.get("q") ?? "";
+  const urlLocation = searchParams.get("location") ?? "";
+  const urlCategory = searchParams.get("category") ?? "";
+
+  const [search, setSearch] = useState(urlSearch);
+  const [location, setLocation] = useState(urlLocation);
+  const [category, setCategory] = useState(urlCategory);
+
+  // Follows the URL when it changes while this page is open, such as a
+  // homepage search followed by the plain Jobs link in the navbar.
+  useEffect(() => {
+    setSearch(urlSearch);
+    setLocation(urlLocation);
+    setCategory(urlCategory);
+    setCurrentPage(1);
+  }, [urlSearch, urlLocation, urlCategory]);
 
   const navigate = useNavigate();
   const { savedIds, toggleSave } = useSavedJobs();
@@ -93,107 +206,96 @@ export default function JobsListPage() {
 
   return (
     <div className="jobs-page">
-      <div className="jobs-header">
-        <h1 className="jobs-title">Risk Management Jobs</h1>
-        <p className="jobs-subtitle">
+      {/* HERO: title, search bar and result count on the teal gradient panel */}
+      <section className="jl-hero">
+        <h1 className="jl-h1">Risk Management Jobs</h1>
+        <p className="jl-subtitle">
           Discover exciting risk management opportunities across banking,
           insurance, and fintech sectors in India.
         </p>
-      </div>
 
-      {/* SEARCH BAR */}
-      <form className="jobs-search-form" onSubmit={handleSearch}>
-        <input
-          type="text"
-          className="jobs-search-input"
-          placeholder="Search by title, company or keyword..."
-          value={search}
-          onChange={handleFilterChange(setSearch)}
-        />
-        <button type="submit" className="jobs-search-btn">Search</button>
-      </form>
+        <form className="jl-toolbar" onSubmit={handleSearch}>
+          <div className="jl-search">
+            <SearchIcon />
+            <input
+              type="text"
+              className="jl-field"
+              placeholder="Search by title, company or keyword..."
+              aria-label="Search jobs"
+              value={search}
+              onChange={handleFilterChange(setSearch)}
+            />
+          </div>
 
-      {/* FILTERS */}
-      <div className="jobs-filters">
-        <input
-          type="text"
-          className="jobs-filter-select"
-          placeholder="Location"
-          value={location}
-          onChange={handleFilterChange(setLocation)}
-        />
+          <input
+            type="text"
+            className="jl-field"
+            placeholder="Location"
+            aria-label="Location"
+            value={location}
+            onChange={handleFilterChange(setLocation)}
+          />
 
-        <select
-          className="jobs-filter-select"
-          value={category}
-          onChange={handleFilterChange(setCategory)}
-        >
-          <option value="">All Categories</option>
-          <option value="Risk Management">Risk Management</option>
-          <option value="Credit Risk">Credit Risk</option>
-          <option value="Market Risk">Market Risk</option>
-          <option value="Operational Risk">Operational Risk</option>
-          <option value="Fraud Risk">Fraud Risk</option>
-          <option value="Compliance & GRC">Compliance & GRC</option>
-          <option value="Audit & Analytics">Audit & Analytics</option>
-          <option value="Cybersecurity & IT Risk">Cybersecurity & IT Risk</option>
-          <option value="Finance & Banking">Finance & Banking</option>
-          <option value="Insurance">Insurance</option>
-          <option value="Enterprise Risk Management">Enterprise Risk Management</option>
-          <option value="Third Party Risk Management">Third Party Risk Management</option>
-          <option value="Model Risk Management">Model Risk Management</option>
-          <option value="Data Privacy & Technology Risk">Data Privacy & Technology Risk</option>
-          <option value="Other">Other</option>
-        </select>
+          <select
+            className="jl-field jl-select"
+            aria-label="Category"
+            value={category}
+            onChange={handleFilterChange(setCategory)}
+          >
+            <option value="">All Categories</option>
+            <option value="Risk Management">Risk Management</option>
+            <option value="Credit Risk">Credit Risk</option>
+            <option value="Market Risk">Market Risk</option>
+            <option value="Operational Risk">Operational Risk</option>
+            <option value="Fraud Risk">Fraud Risk</option>
+            <option value="Compliance & GRC">Compliance & GRC</option>
+            <option value="Audit & Analytics">Audit & Analytics</option>
+            <option value="Cybersecurity & IT Risk">Cybersecurity & IT Risk</option>
+            <option value="Finance & Banking">Finance & Banking</option>
+            <option value="Insurance">Insurance</option>
+            <option value="Enterprise Risk Management">Enterprise Risk Management</option>
+            <option value="Third Party Risk Management">Third Party Risk Management</option>
+            <option value="Model Risk Management">Model Risk Management</option>
+            <option value="Data Privacy & Technology Risk">Data Privacy & Technology Risk</option>
+            <option value="Other">Other</option>
+          </select>
 
-        {hasActiveFilters && (
-          <button className="jobs-clear-btn" onClick={clearFilters}>
-            Clear Filters
+          <button type="submit" className="jl-search-btn">
+            Search<i><ArrowIcon /></i>
           </button>
-        )}
-      </div>
+        </form>
 
-      <p className="jobs-count">
-        Showing {jobs.length} of {totalCount} job opportunities
-      </p>
+        <div className="jl-count-row">
+          <p className="jl-count" aria-live="polite">
+            Showing {jobs.length} of {totalCount} job opportunities
+          </p>
+          {hasActiveFilters && (
+            <button type="button" className="jl-clear" onClick={clearFilters}>
+              Clear filters
+            </button>
+          )}
+        </div>
+      </section>
 
-      {loading && <div className="jobs-loading">Loading jobs…</div>}
+      {loading && <p className="jl-state">Loading jobs…</p>}
 
       {!loading && jobs.length === 0 && (
-        <p className="jobs-empty">No jobs found matching your filters.</p>
+        <p className="jl-state">No jobs found matching your filters.</p>
       )}
 
-      {!loading && jobs.map((job) => (
-        <div className="job-card" key={job.id}>
-          <h2 className="job-title">{job.title}</h2>
-          <p className="company-name">{job.company_name}</p>
-
-          <div className="job-info">
-            <span>{job.experience_range_display || job.experience_range}</span> •
-            <span>{job.salary_range_display || job.salary_range}</span> •
-            <span>{job.employment_type_display || job.employment_type}</span>
-          </div>
-
-          <p className="job-desc">
-            {job.short_description || "Job description not provided."}
-          </p>
-
-          <div className="tags">
-            {(job.skills || []).map((skill, idx) => (
-              <span key={idx}>{skill}</span>
-            ))}
-          </div>
-
-          <div className="job-actions">
-            <button className="view-btn" onClick={() => openDetails(job)}>
-              View Details
-            </button>
-            <button className="save-btn" onClick={() => handleSave(job.id)}>
-              {isSaved(job.id) ? "Saved" : "Save Job"}
-            </button>
-          </div>
+      {!loading && jobs.length > 0 && (
+        <div className="jl-list">
+          {jobs.map((job) => (
+            <JobCard
+              key={job.id}
+              job={job}
+              saved={isSaved(job.id)}
+              onOpen={openDetails}
+              onSave={handleSave}
+            />
+          ))}
         </div>
-      ))}
+      )}
 
       <Pagination
         currentPage={currentPage}

@@ -11,20 +11,21 @@ import { SavedJobsProvider } from "./context/SavedJobsContext";
 import { SavedInternshipsProvider } from "./context/SavedInternshipsContext";
 
 /* PUBLIC COMPONENTS */
-import Header from "./components/Header";
-import HeroSection from "./components/HeroSection";
+import SiteHeader from "./components/SiteHeader"; // shared header (same design as the homepage header)
+import Footer from "./components/Footer"; // shared footer, shown on every page except the ones listed in hideFooter
+import ScrollToTop from "./components/ScrollToTop"; // scrolls to the top on every route change
+// The old hero's stylesheet stays loaded: other pages may rely on its global classes.
+import "./components/HeroSection.css";
+import NewHomePage from "./pages/home/HomePage"; // NEW homepage (hero and sections; header and footer come from App)
+import { BrandLoader } from "./components/BrandLogo";
 import RiskCategoryModal from "./components/RiskCategoryModal";
-import AboutSection from "./components/AboutSection";
 import AboutUs from "./components/AboutUs";
 import TermsAndConditions from "./pages/TermsAndConditions";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
-import WhyChoose from "./components/WhyChoose";
-import HowItWorks from "./components/HowItWorks";
-import Footer from "./components/Footer";
 
-/* AUTH */
-import LoginPage from "./components/LoginPage";
-import RegistrationPage from "./components/RegistrationPage";
+/* AUTH (new split-screen pages live in src/pages together with AuthLayout.jsx + Auth.css) */
+import LoginPage from "./pages/LoginPage";
+import RegistrationPage from "./pages/RegistrationPage";
 
 /* ================= COURSES ================= */
 import CoursesList from "./pages/courses/CoursesList";
@@ -87,27 +88,25 @@ import InternshipApplications from "./pages/recruiter-dashboard/applications/Int
 import EditJob from "./pages/recruiter-dashboard/jobs/EditJob";
 import EditInternship from "./pages/recruiter-dashboard/jobs/EditInternship";
 
-import DeleteAccount from './components/DeleteAccount';
+import MentorshipHome from "./pages/mentorship/MentorshipHome";
+import MentorDirectory from "./pages/mentorship/MentorDirectory";
+import MentorProfile from "./pages/mentorship/MentorProfile";
+import BecomeMentor from "./pages/mentorship/BecomeMentor";
 
+import MentorReviewDashboard from "./pages/admin-dashboard/MentorReviewDashboard";
+import MentorReviewDetail from "./pages/admin-dashboard/MentorReviewDetail";
+import MentorshipAdmin from "./pages/admin-dashboard/MentorshipAdmin";
+import MyMentorship from "./pages/mentorship/dashboard/MyMentorship";
+import MentorDashboard from "./pages/mentorship/dashboard/MentorDashboard";
+// FREELANCE TRAVEL (FT)
+import TravelHome from "./pages/travel/TravelHome";
+import TravelDashboard from "./pages/travel/dashboard/TravelDashboard";
+import TravelFind from "./pages/travel/TravelFind";
+import TravelAdmin from "./pages/admin-dashboard/TravelAdmin";
+import DeleteAccount from "./components/DeleteAccount";
 
 /* ================= API ================= */
 import { checkAuth, logout as apiLogout } from "./config/api";
-
-/* ================= HOME PAGE ================= */
-function HomePage({ onCategoryClick, navigate }) {
-  return (
-    <>
-      <HeroSection
-        onCategoryClick={onCategoryClick}
-        navigateToJobsList={() => navigate("/jobs")}        navigateToResumeMaking={() => navigate("/resume")}
-      />
-      <AboutSection navigateToAboutUs={() => navigate("/about-us")} />
-      <WhyChoose />
-      <HowItWorks />
-      <Footer />
-    </>
-  );
-}
 
 /* ================= MAIN APP ================= */
 function App() {
@@ -118,10 +117,20 @@ function App() {
   const location = useLocation();
   const navigate = useNavigate();
 
+  // The shared header shows on every page (homepage, login, register, jobs...)
+  // except these, which have their own layout / navigation.
   const hideHeader =
     location.pathname.startsWith("/course/") ||
     location.pathname.startsWith("/candidate-dashboard") ||
-    location.pathname.startsWith("/recruiter-dashboard");
+    location.pathname.startsWith("/recruiter-dashboard") ||
+    location.pathname.startsWith("/admin-dashboard");
+
+  // The shared footer is hidden on the same pages as the header, plus the
+  // split-screen login / register pages. Add more paths here if needed.
+  const hideFooter =
+    hideHeader ||
+    location.pathname === "/login" ||
+    location.pathname === "/register";
 
   useEffect(() => {
     const initAuth = async () => {
@@ -164,25 +173,62 @@ function App() {
     navigate("/");
   };
 
-  if (isChecking) return null;
+  // The homepage paints straight away. Other routes wait for the login check,
+  // because their content can depend on who is logged in.
+  if (isChecking && location.pathname !== "/") return <BrandLoader />;
 
   return (
     <AuthProvider value={{ user: currentUser, setUser: setCurrentUser }}>
-      <SavedJobsProvider>
-        <SavedInternshipsProvider>
+      <SavedJobsProvider enabled={!isChecking}>
+        <SavedInternshipsProvider enabled={!isChecking}>
           <div>
+            {/* Scrolls to the top whenever the route changes (e.g. footer links) */}
+            <ScrollToTop />
+
             <Toaster
               position="top-right"
+              gutter={10}
               toastOptions={{
+                duration: 3500,
                 style: {
-                  background: "#14b8a6",
-                  color: "#ffffff",
+                  background: "#ffffff",
+                  color: "#0E5470",
+                  border: "1px solid #CDEFF7",
+                  borderLeft: "5px solid #0AA5C8",
+                  borderRadius: "14px",
+                  padding: "12px 16px",
+                  fontWeight: 600,
+                  fontSize: "0.92rem",
+                  boxShadow: "0 12px 32px rgba(11, 100, 133, 0.18)",
+                  maxWidth: "420px",
+                },
+                success: {
+                  iconTheme: { primary: "#0AA5C8", secondary: "#ffffff" },
+                },
+                error: {
+                  duration: 5000,
+                  iconTheme: { primary: "#D64545", secondary: "#ffffff" },
+                  style: {
+                    background: "#ffffff",
+                    color: "#7A1F1F",
+                    border: "1px solid #F7C1C1",
+                    borderLeft: "5px solid #D64545",
+                    borderRadius: "14px",
+                    padding: "12px 16px",
+                    fontWeight: 600,
+                    fontSize: "0.92rem",
+                    boxShadow: "0 12px 32px rgba(214, 69, 69, 0.15)",
+                    maxWidth: "420px",
+                  },
+                },
+                loading: {
+                  iconTheme: { primary: "#0A7FA3", secondary: "#CDEFF7" },
                 },
               }}
             />
 
             {!hideHeader && (
-              <Header currentUser={currentUser} onLogout={handleLogout} />
+              <SiteHeader currentUser={currentUser} onLogout={handleLogout} />
             )}
 
             <Routes>
@@ -191,11 +237,8 @@ function App() {
                 path="/"
                 element={
                   <>
-                    <WelcomeModal currentUser={currentUser} />
-                    <HomePage
-                      onCategoryClick={setModalCategory}
-                      navigate={navigate}
-                    />
+                    {!isChecking && <WelcomeModal currentUser={currentUser} />}
+                    <NewHomePage currentUser={currentUser} />
                   </>
                 }
               />
@@ -230,7 +273,7 @@ function App() {
               <Route path="/mock-interview" element={<MockInterview />} />
               <Route path="/resume" element={<AIResumeGenerator />} />
 
-              {/* JOBS — ✅ FIXED: :id instead of :slug */}
+              {/* JOBS: :id instead of :slug */}
               <Route path="/jobs" element={<JobsListPage />} />
               {/* Job city  */}
               <Route path="/jobs/city/:city" element={<CityJobs />} />
@@ -262,6 +305,9 @@ function App() {
                 <Route path="freelancer/payment-method" element={<FreelancerPayment />} />
                 <Route path="freelancer/social-links" element={<FreelancerSocialLinks />} />
                 <Route path="freelancer/profile-preview" element={<FreelancerProfilePreview />} />
+                <Route path="my-mentorship" element={<MyMentorship />} />
+                <Route path="mentor-dashboard" element={<MentorDashboard />} />
+                <Route path="travel" element={<TravelDashboard />} />
               </Route>
 
               {/* RECRUITER DASHBOARD */}
@@ -281,11 +327,45 @@ function App() {
                 <Route path="jobs/edit-internship/:id" element={<EditInternship />} />
                 <Route path="applications/jobs" element={<JobApplications />} />
                 <Route path="applications/internships" element={<InternshipApplications />} />
+                <Route path="my-mentorship" element={<MyMentorship />} />
+                <Route path="mentor-dashboard" element={<MentorDashboard />} />
+                <Route path="travel" element={<TravelDashboard />} />
               </Route>
+
+              {/* FREELANCE TRAVEL (FT) */}
+              <Route path="/travel" element={<TravelHome />} />
+              <Route path="/travel/find" element={<TravelFind />} />
+              <Route path="/admin-dashboard/travel" element={<TravelAdmin />} />
+
+              {/* MENTORSHIP */}
+              <Route path="/mentorship" element={<MentorshipHome />} />
+              <Route path="/mentorship/mentors" element={<MentorDirectory />} />
+              <Route path="/mentorship/mentors/:slug" element={<MentorProfile />} />
+              <Route path="/mentorship/become-a-mentor" element={<BecomeMentor />} />
+
+              {/* ADMIN: MENTOR VERIFICATION */}
+              <Route
+                path="/admin-dashboard/mentors"
+                element={<MentorReviewDashboard />}
+              />
+              <Route
+                path="/admin-dashboard/mentors/:id"
+                element={<MentorReviewDetail />}
+              />
+              {/* ADMIN: MENTORSHIP BOOKINGS, PAYMENTS, COMMISSION, PAYOUTS, ANALYTICS */}
+              <Route
+                path="/admin-dashboard/mentorship"
+                element={<MentorshipAdmin />}
+              />
 
               {/* 404 */}
               <Route path="*" element={<div>Page Not Found</div>} />
             </Routes>
+
+            {/* SHARED FOOTER: one footer for every page (see hideFooter above) */}
+            {!hideFooter && (
+              <Footer currentUser={currentUser} onLogout={handleLogout} />
+            )}
 
             {modalCategory && (
               <RiskCategoryModal

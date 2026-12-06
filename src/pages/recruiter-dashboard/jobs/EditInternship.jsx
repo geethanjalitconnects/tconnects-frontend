@@ -4,6 +4,7 @@ import { toast } from "react-hot-toast";
 import { useParams } from "react-router-dom";
 import api from "../../../config/api";
 import "../../recruiter-dashboard/RecruiterDashboard.css";
+import { toTitleCase, cleanText, cleanLine, toList, formatByRule } from "../utils/formatText";
 
 export default function EditInternship() {
   const { id } = useParams();
@@ -42,8 +43,8 @@ export default function EditInternship() {
           internship_type: res.data.internship_type,  // FIXED FIELD
 
           description: res.data.full_description,
-          responsibilities: res.data.responsibilities.join(", "),
-          skills: res.data.skills.join(", "),
+          responsibilities: (res.data.responsibilities || []).join("\n"),
+          skills: (res.data.skills || []).join(", "),
 
           eligibility: res.data.eligibility || "",
         });
@@ -67,6 +68,24 @@ export default function EditInternship() {
     });
   };
 
+  // Clean up pasted / typed content as soon as the recruiter leaves a field
+  const RULES = {
+    title: "title",
+    category: "title",
+    location: "title",
+    stipend: "line",
+    duration: "line",
+    description: "text",
+    responsibilities: "list",
+    skills: "titlelist",
+    eligibility: "titlelist",
+  };
+  const handleBlur = (e) => {
+    const { name, value } = e.target;
+    const rule = RULES[name];
+    if (rule) setForm((prev) => ({ ...prev, [name]: formatByRule(rule, value) }));
+  };
+
   // ============================================================
   // 3. SAVE (PATCH) TO BACKEND — FIXED PAYLOAD & URL
   // ============================================================
@@ -75,28 +94,22 @@ export default function EditInternship() {
 
     try {
       const payload = {
-        title: form.title,
-        category: form.category,
-        location: form.location,
-        stipend: form.stipend,
-        duration: form.duration,
+        title: toTitleCase(form.title),
+        category: toTitleCase(form.category),
+        location: toTitleCase(form.location),
+        stipend: cleanLine(form.stipend),
+        duration: cleanLine(form.duration),
 
         internship_type: form.internship_type, // FIXED FIELD
 
-        full_description: form.description,
-        short_description: form.description.slice(0, 120),
+        full_description: cleanText(form.description),
+        short_description: cleanText(form.description).slice(0, 120),
 
-        responsibilities: form.responsibilities
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
+        responsibilities: toList(form.responsibilities),
 
-        skills: form.skills
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
+        skills: toList(form.skills, { title: true }),
 
-        eligibility: form.eligibility,
+        eligibility: toList(form.eligibility, { title: true }).join(", "),
 
         // Backend does NOT support scheduling →
         application_deadline: null,
@@ -135,7 +148,7 @@ export default function EditInternship() {
               className="rd-input"
               name="title"
               value={form.title}
-              onChange={handleChange}
+              onChange={handleChange} onBlur={handleBlur}
             />
           </div>
 
@@ -145,7 +158,7 @@ export default function EditInternship() {
               className="rd-input"
               name="category"
               value={form.category}
-              onChange={handleChange}
+              onChange={handleChange} onBlur={handleBlur}
             />
           </div>
 
@@ -155,7 +168,7 @@ export default function EditInternship() {
               className="rd-input"
               name="location"
               value={form.location}
-              onChange={handleChange}
+              onChange={handleChange} onBlur={handleBlur}
             />
           </div>
 
@@ -165,7 +178,7 @@ export default function EditInternship() {
               className="rd-input"
               name="stipend"
               value={form.stipend}
-              onChange={handleChange}
+              onChange={handleChange} onBlur={handleBlur}
             />
           </div>
 
@@ -175,7 +188,7 @@ export default function EditInternship() {
               className="rd-input"
               name="duration"
               value={form.duration}
-              onChange={handleChange}
+              onChange={handleChange} onBlur={handleBlur}
             />
           </div>
 
@@ -199,17 +212,17 @@ export default function EditInternship() {
             className="rd-input"
             name="description"
             value={form.description}
-            onChange={handleChange}
+            onChange={handleChange} onBlur={handleBlur}
           ></textarea>
         </div>
 
         <div className="rd-form-group full">
-          <label>Responsibilities</label>
+          <label>Responsibilities (one point per line)</label>
           <textarea
             className="rd-input"
             name="responsibilities"
             value={form.responsibilities}
-            onChange={handleChange}
+            onChange={handleChange} onBlur={handleBlur}
           ></textarea>
         </div>
 
@@ -219,7 +232,7 @@ export default function EditInternship() {
             className="rd-input"
             name="skills"
             value={form.skills}
-            onChange={handleChange}
+            onChange={handleChange} onBlur={handleBlur}
           ></textarea>
         </div>
 
@@ -229,7 +242,7 @@ export default function EditInternship() {
             className="rd-input"
             name="eligibility"
             value={form.eligibility}
-            onChange={handleChange}
+            onChange={handleChange} onBlur={handleBlur}
           ></textarea>
         </div>
       </div>

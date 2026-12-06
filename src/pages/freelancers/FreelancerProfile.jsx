@@ -1,7 +1,131 @@
+// FreelancerProfile.jsx - v3 (teal hero, two-column layout, premium cards). If you do not see this line at the top of your file, the old file is still in place.
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import api from "../../config/api";
 import "./FreelancerList.css";
+import { noticeDialog } from "../../components/ConfirmDialog";
+
+/* ------------------------------------------------------------------
+   Helpers
+------------------------------------------------------------------- */
+// The name can live in several places depending on the API response
+const getName = (profileData) => {
+  if (!profileData) return "Unnamed Freelancer";
+
+  const basic = profileData.basic || {};
+  const professional = profileData.professional || {};
+  const user = profileData.user || {};
+
+  const possibleNames = [
+    basic.full_name,
+    basic.name,
+    basic.user?.full_name,
+    basic.user?.name,
+    user.full_name,
+    user.name,
+    profileData.full_name,
+    profileData.name,
+    professional.full_name,
+    professional.name,
+    basic.first_name && basic.last_name ? `${basic.first_name} ${basic.last_name}` : null,
+  ];
+
+  const foundName = possibleNames.find((name) => name && String(name).trim() !== "");
+  return foundName ? String(foundName).trim() : "Unnamed Freelancer";
+};
+
+// Languages can arrive as an array, a JSON string, or "English, Tamil"
+const parseLanguages = (languages) => {
+  if (!languages) return [];
+  if (Array.isArray(languages)) return languages;
+
+  if (typeof languages === "string") {
+    try {
+      const parsed = JSON.parse(languages);
+      if (Array.isArray(parsed)) return parsed;
+    } catch (e) {
+      return languages.split(",").map((lang) => lang.trim()).filter(Boolean);
+    }
+  }
+
+  return [];
+};
+
+// JSON arrays (working days, payment types) can arrive as an array or a JSON string
+const parseArray = (value) => {
+  if (!value) return [];
+  if (Array.isArray(value)) return value;
+
+  if (typeof value === "string") {
+    try {
+      const parsed = JSON.parse(value);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  return [];
+};
+
+const asText = (v) => (Array.isArray(v) ? v.filter(Boolean).join(", ") : v || "");
+
+// "09:00:00" -> "09:00"
+const fmtTime = (t) => (/^\d{2}:\d{2}:\d{2}$/.test(String(t)) ? String(t).slice(0, 5) : String(t));
+
+const paymentLabel = (type) => {
+  if (type === "upi") return "UPI";
+  if (type === "bank_transfer") return "Bank Transfer";
+  return String(type).replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+};
+
+/* ---------- icons ---------- */
+const ArrowIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
+);
+const ArrowLeftIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5" /><path d="M11 6l-6 6 6 6" /></svg>
+);
+const PinIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
+);
+const PhoneIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z" /></svg>
+);
+const ChatIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 01-8 8H5l-2 2V12a8 8 0 018-8h2a8 8 0 018 8z" /></svg>
+);
+const ClockIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+);
+const GlobeIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18" /><path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" /></svg>
+);
+const LinkIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1" /></svg>
+);
+const CodeIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l-4 4 4 4" /><path d="M16 8l4 4-4 4" /></svg>
+);
+const ExternalIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7" /><path d="M8 7h9v9" /></svg>
+);
+const AlertIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5" /><path d="M12 16.2v.1" /></svg>
+);
+
+/* one row in a sidebar list: icon tile + small label + value */
+function Fact({ icon, label, children }) {
+  return (
+    <li>
+      {icon}
+      <div>
+        <span>{label}</span>
+        <strong>{children}</strong>
+      </div>
+    </li>
+  );
+}
 
 export default function FreelancerProfile() {
   const { id } = useParams();
@@ -13,18 +137,7 @@ export default function FreelancerProfile() {
   useEffect(() => {
     const loadProfile = async () => {
       try {
-        console.log("Loading profile ID:", id);
         const res = await api.get(`/api/profiles/freelancers/${id}/`);
-        console.log("=== PROFILE DATA DEBUG ===");
-        console.log("Full response:", JSON.stringify(res.data, null, 2));
-        console.log("Response keys:", Object.keys(res.data));
-        console.log("Basic object:", res.data.basic);
-        if (res.data.basic) {
-          console.log("Basic keys:", Object.keys(res.data.basic));
-          console.log("full_name:", res.data.basic.full_name);
-          console.log("name:", res.data.basic.name);
-          console.log("user:", res.data.basic.user);
-        }
         setData(res.data);
       } catch (err) {
         console.error("Error:", err);
@@ -36,109 +149,26 @@ export default function FreelancerProfile() {
     loadProfile();
   }, [id]);
 
-  // Helper function to extract name from various possible locations
-  const getName = (profileData) => {
-    if (!profileData) return "Unnamed Freelancer";
-    
-    const basic = profileData.basic || {};
-    const professional = profileData.professional || {};
-    const user = profileData.user || {};
-    
-    // Try all possible locations for the name
-    const possibleNames = [
-      basic.full_name,
-      basic.name,
-      basic.user?.full_name,
-      basic.user?.name,
-      user.full_name,
-      user.name,
-      profileData.full_name,
-      profileData.name,
-      professional.full_name,
-      professional.name,
-      basic.first_name && basic.last_name ? `${basic.first_name} ${basic.last_name}` : null
-    ];
-    
-    const foundName = possibleNames.find(name => name && name.trim() !== "");
-    
-    console.log("getName checked locations:", possibleNames);
-    console.log("getName result:", foundName || "NOT FOUND");
-    
-    return foundName || "Unnamed Freelancer";
-  };
-
-  // Helper function to parse languages
-  const parseLanguages = (languages) => {
-    if (!languages) return [];
-    
-    if (Array.isArray(languages)) {
-      return languages;
-    }
-    
-    if (typeof languages === 'string') {
-      try {
-        const parsed = JSON.parse(languages);
-        if (Array.isArray(parsed)) return parsed;
-      } catch (e) {
-        return languages.split(',').map(lang => lang.trim()).filter(Boolean);
-      }
-    }
-    
-    return [];
-  };
-
-  // Helper function to parse JSON arrays
-  const parseArray = (data) => {
-    if (!data) return [];
-    if (Array.isArray(data)) return data;
-    
-    if (typeof data === 'string') {
-      try {
-        const parsed = JSON.parse(data);
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
-    }
-    
-    return [];
-  };
+  const goBack = () => navigate("/freelancers");
 
   if (loading) {
     return (
       <div className="fl-page">
-        <div className="fl-hero">
-          <h1>Loading profile...</h1>
-        </div>
+        <p className="fl-state">Loading profile…</p>
       </div>
     );
   }
 
-  if (error) {
+  if (error || !data) {
     return (
       <div className="fl-page">
-        <div className="fl-hero" style={{ background: '#dc3545' }}>
-          <h1>⚠️ Profile Not Found</h1>
-          <p>{error}</p>
-        </div>
-        <div style={{ textAlign: 'center', marginTop: '2rem' }}>
-          <button 
-            onClick={() => navigate('/freelancers')}
-            className="fl-hire-btn"
-            style={{ maxWidth: '300px', margin: '0 auto' }}
-          >
-            ← Back to Freelancers
+        <div className="fl-empty is-error">
+          <div className="fl-empty-icon"><AlertIcon /></div>
+          <h2>Profile not found</h2>
+          <p>{error || "No data available for this profile."}</p>
+          <button type="button" className="fl-btn" onClick={goBack}>
+            <ArrowLeftIcon />All freelancers
           </button>
-        </div>
-      </div>
-    );
-  }
-
-  if (!data) {
-    return (
-      <div className="fl-page">
-        <div className="fl-hero">
-          <h1>No data available</h1>
         </div>
       </div>
     );
@@ -146,178 +176,177 @@ export default function FreelancerProfile() {
 
   const { basic, professional, availability, education, social, payment_types } = data;
 
-  // Safe data extraction with comprehensive name search
   const fullName = getName(data);
-  const expertise = professional?.expertise || professional?.category || professional?.categories || "Freelancer";
+  const expertise =
+    asText(professional?.expertise) ||
+    asText(professional?.category) ||
+    asText(professional?.categories) ||
+    "Freelancer";
   const bio = professional?.bio || "No bio provided.";
-  const location = basic?.location || "Location Not Provided";
-  const phoneNumber = basic?.phone_number || basic?.phone || "Not Provided";
-  
-  // Parse languages properly
+  const location = basic?.location || "";
+  const phoneNumber = basic?.phone_number || basic?.phone || "";
   const languages = parseLanguages(basic?.languages_known);
-
-  // Parse available days
   const availableDays = parseArray(availability?.available_days);
-
-  // Parse payment types
   const paymentMethods = parseArray(payment_types);
 
-  // Availability badge
   const isAvailable = availability?.is_available;
-  const statusBadge = isAvailable
-    ? { text: "Available for Work", class: "fl-available" }
-    : { text: "Currently Occupied", class: "fl-occupied" };
+  const statusText = isAvailable ? "Available for Work" : "Currently Occupied";
+  const statusClass = isAvailable ? "fl-available" : "fl-occupied";
+
+  const hasSocial = social && (social.linkedin_url || social.github_url || social.portfolio_url);
 
   return (
     <div className="fl-page">
-      {/* HERO */}
-      <div className="fl-hero">
-        <h1>{fullName}</h1>
-        <p>{expertise}</p>
-      </div>
+      {/* HERO: avatar, name, status and the Hire Me button */}
+      <section className="flp-hero">
+        <button type="button" className="flp-back" onClick={goBack}>
+          <ArrowLeftIcon />All freelancers
+        </button>
 
-      {/* PROFILE HEADER */}
-      <div className="fl-profile-header">
-        <div className="fl-profile-img">
-          {basic?.profile_picture ? (
-            <img src={basic.profile_picture} alt={fullName} />
-          ) : (
-            <div className="fl-placeholder-lg">
-              {fullName.charAt(0).toUpperCase()}
-            </div>
-          )}
-        </div>
+        <div className="flp-hero-main">
+          <div className="flp-avatar">
+            {basic?.profile_picture ? (
+              <img src={basic.profile_picture} alt={fullName} />
+            ) : (
+              <span>{fullName.charAt(0).toUpperCase()}</span>
+            )}
+          </div>
 
-        <div className="fl-profile-main">
-          <h2 className="fl-profile-name">{fullName}</h2>
-          <p className="fl-profile-expertise">{expertise}</p>
-          
-          <span className={`fl-badge ${statusBadge.class}`}>
-            {statusBadge.text}
-          </span>
+          <div className="flp-hero-text">
+            <h1 className="flp-name">{fullName}</h1>
+            <p className="flp-expertise">{expertise}</p>
 
-          <p className="fl-profile-location">📍 {location}</p>
-
-          {/* Languages */}
-          {languages.length > 0 && (
-            <div className="fl-skills" style={{ marginTop: '12px' }}>
-              {languages.map((lang, idx) => (
-                <span key={idx} className="fl-skill">{lang}</span>
+            <div className="flp-chips">
+              <span className={`fl-badge ${statusClass}`}><i />{statusText}</span>
+              {location && <span className="flp-chip"><PinIcon />{location}</span>}
+              {languages.slice(0, 4).map((lang, idx) => (
+                <span key={idx} className="flp-chip">{lang}</span>
               ))}
+              {languages.length > 4 && (
+                <span className="flp-chip">+{languages.length - 4} more</span>
+              )}
             </div>
-          )}
+          </div>
 
-          <button className="fl-hire-btn" onClick={() => alert('Contact functionality coming soon!')}>
-            💼 Hire Me
+          <button
+            type="button"
+            className="flp-hire"
+            onClick={() => noticeDialog({ title: "Coming soon", message: "Contacting freelancers directly will be available soon.", icon: "bi-hourglass-split" })}
+          >
+            Hire Me<i><ArrowIcon /></i>
           </button>
         </div>
-      </div>
+      </section>
 
-      {/* ABOUT */}
-      <div className="fl-section">
-        <h3 className="fl-section-title">About</h3>
-        <p className="fl-paragraph">{bio}</p>
-      </div>
+      <div className="flp-layout">
+        {/* MAIN COLUMN */}
+        <div className="flp-main">
+          <section className="flp-section">
+            <h2 className="flp-section-title">About</h2>
+            <p className="flp-paragraph">{bio}</p>
+          </section>
 
-      {/* CONTACT INFO */}
-      <div className="fl-section">
-        <h3 className="fl-section-title">Contact Information</h3>
-        <div className="fl-paragraph">
-          <p><strong>Location:</strong> {location}</p>
-          <p><strong>Phone:</strong> {phoneNumber}</p>
-          {languages.length > 0 && (
-            <p><strong>Languages:</strong> {languages.join(", ")}</p>
+          {education && education.length > 0 && (
+            <section className="flp-section">
+              <h2 className="flp-section-title">Education</h2>
+              <ul className="flp-edu">
+                {education.map((edu) => (
+                  <li key={edu.id} className="flp-edu-item">
+                    <h3>{edu.degree}</h3>
+                    <p className="flp-edu-school">{edu.institution}</p>
+                    <span className="flp-edu-year">
+                      {edu.start_year} - {edu.end_year || "Present"}
+                    </span>
+                    {edu.description && <p className="flp-paragraph">{edu.description}</p>}
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
         </div>
-      </div>
 
-      {/* EDUCATION */}
-      {education && education.length > 0 && (
-        <div className="fl-section">
-          <h3 className="fl-section-title">Education</h3>
-          {education.map((edu) => (
-            <div key={edu.id} className="fl-edu-item">
-              <strong>{edu.degree}</strong> — {edu.institution}
-              <div className="fl-edu-year">
-                {edu.start_year} - {edu.end_year || "Present"}
-              </div>
-              {edu.description && <p className="fl-paragraph">{edu.description}</p>}
+        {/* SIDEBAR */}
+        <aside className="flp-side">
+          <div className="flp-card">
+            <h3 className="flp-side-title">Contact Information</h3>
+            <ul className="flp-facts">
+              {location && <Fact icon={<PinIcon />} label="Location">{location}</Fact>}
+              {phoneNumber && <Fact icon={<PhoneIcon />} label="Phone">{phoneNumber}</Fact>}
+              {languages.length > 0 && (
+                <Fact icon={<ChatIcon />} label="Languages">{languages.join(", ")}</Fact>
+              )}
+            </ul>
+            {!location && !phoneNumber && languages.length === 0 && (
+              <p className="flp-muted">No contact details added.</p>
+            )}
+          </div>
+
+          {availability && (
+            <div className="flp-card">
+              <h3 className="flp-side-title">Availability</h3>
+              <span className={`fl-badge ${statusClass}`}><i />{statusText}</span>
+
+              {(availability.time_zone || availability.available_from || availability.available_to) && (
+                <ul className="flp-facts flp-facts-compact">
+                  {availability.time_zone && (
+                    <Fact icon={<GlobeIcon />} label="Timezone">{availability.time_zone}</Fact>
+                  )}
+                  {availability.available_from && (
+                    <Fact icon={<ClockIcon />} label="Available from">{fmtTime(availability.available_from)}</Fact>
+                  )}
+                  {availability.available_to && (
+                    <Fact icon={<ClockIcon />} label="Available to">{fmtTime(availability.available_to)}</Fact>
+                  )}
+                </ul>
+              )}
+
+              {availableDays.length > 0 && (
+                <div className="flp-days">
+                  <span className="flp-days-label">Working days</span>
+                  <div className="fl-skills flp-left">
+                    {availableDays.map((day, idx) => (
+                      <span key={idx} className="fl-skill">{day}</span>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
-          ))}
-        </div>
-      )}
+          )}
 
-      {/* AVAILABILITY */}
-      {availability && (
-        <div className="fl-section">
-          <h3 className="fl-section-title">Availability</h3>
-          <div className="fl-paragraph">
-            <p><strong>Status:</strong> {statusBadge.text}</p>
-            {availability.time_zone && (
-              <p><strong>Timezone:</strong> {availability.time_zone}</p>
-            )}
-            {availability.available_from && (
-              <p><strong>Available From:</strong> {availability.available_from}</p>
-            )}
-            {availability.available_to && (
-              <p><strong>Available To:</strong> {availability.available_to}</p>
-            )}
-            {availableDays.length > 0 && (
-              <p><strong>Working Days:</strong> {availableDays.join(", ")}</p>
-            )}
-          </div>
-        </div>
-      )}
+          {hasSocial && (
+            <div className="flp-card">
+              <h3 className="flp-side-title">Social Links</h3>
+              <div className="flp-links">
+                {social.linkedin_url && (
+                  <a href={social.linkedin_url} target="_blank" rel="noopener noreferrer">
+                    <LinkIcon /><span>LinkedIn</span><ExternalIcon />
+                  </a>
+                )}
+                {social.github_url && (
+                  <a href={social.github_url} target="_blank" rel="noopener noreferrer">
+                    <CodeIcon /><span>GitHub</span><ExternalIcon />
+                  </a>
+                )}
+                {social.portfolio_url && (
+                  <a href={social.portfolio_url} target="_blank" rel="noopener noreferrer">
+                    <GlobeIcon /><span>Portfolio</span><ExternalIcon />
+                  </a>
+                )}
+              </div>
+            </div>
+          )}
 
-      {/* SOCIAL LINKS */}
-      {social && (social.linkedin_url || social.github_url || social.portfolio_url) && (
-        <div className="fl-section">
-          <h3 className="fl-section-title">Social Links</h3>
-          <div className="fl-social-links">
-            {social.linkedin_url && (
-              <a href={social.linkedin_url} target="_blank" rel="noopener noreferrer">
-                🔗 LinkedIn
-              </a>
-            )}
-            {social.github_url && (
-              <a href={social.github_url} target="_blank" rel="noopener noreferrer">
-                💻 GitHub
-              </a>
-            )}
-            {social.portfolio_url && (
-              <a href={social.portfolio_url} target="_blank" rel="noopener noreferrer">
-                🌐 Portfolio
-              </a>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* PAYMENT METHODS */}
-      {paymentMethods.length > 0 && (
-        <div className="fl-section">
-          <h3 className="fl-section-title">Accepted Payment Methods</h3>
-          <div className="fl-skills">
-            {paymentMethods.map((type, idx) => (
-              <span key={idx} className="fl-skill">
-                {type === 'upi' ? '💳 UPI' : 
-                 type === 'bank_transfer' ? '🏦 Bank Transfer' : 
-                 type}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* BACK BUTTON */}
-      <div style={{ textAlign: 'center', margin: '2rem 0' }}>
-        <button 
-          onClick={() => navigate('/freelancers')}
-          className="fl-view-btn"
-          style={{ maxWidth: '300px', margin: '0 auto' }}
-        >
-          ← Back to All Freelancers
-        </button>
+          {paymentMethods.length > 0 && (
+            <div className="flp-card">
+              <h3 className="flp-side-title">Accepted Payment Methods</h3>
+              <div className="fl-skills flp-left">
+                {paymentMethods.map((type, idx) => (
+                  <span key={idx} className="fl-skill">{paymentLabel(type)}</span>
+                ))}
+              </div>
+            </div>
+          )}
+        </aside>
       </div>
     </div>
   );

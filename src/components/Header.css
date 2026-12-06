@@ -1131,6 +1131,207 @@
   }
 }
 
+/* ============================================================
+   HOMEPAGE NAVBAR (only applies on "/", via .is-home)
+   ============================================================ */
+.custom-navbar.is-home,
+.custom-navbar.is-home.scrolled {
+  background: var(--vc-white);
+  font-family: var(--vc-font);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  animation: none;
+  transition: box-shadow 0.2s ease;
+  padding: 0.65rem 0 !important;
+}
+
+.custom-navbar.is-home {
+  box-shadow: none;
+}
+
+.custom-navbar.is-home.scrolled {
+  box-shadow: 0 6px 24px rgba(6, 36, 47, 0.08);
+}
+
+.custom-navbar.is-home::before {
+  display: none;
+}
+
+/* Same outer margins as the hero, so the logo lines up with the headline. */
+.custom-navbar.is-home > .container-fluid {
+  max-width: 1600px;
+  padding-inline: clamp(20px, 4vw, 64px) !important;
+}
+
+.custom-navbar.is-home .navbar-brand {
+  margin-right: 0;
+  padding: 0;
+}
+
+.custom-navbar.is-home .nav-dropdown-custom .dropdown-toggle:focus:not(:focus-visible),
+.custom-navbar.is-home .nav-link-custom:focus:not(:focus-visible),
+.custom-navbar.is-home .auth-btn:focus:not(:focus-visible) {
+  box-shadow: none !important;
+}
+
+.custom-navbar.is-home .nav-link-custom,
+.custom-navbar.is-home .nav-dropdown-custom .dropdown-toggle {
+  font-family: var(--vc-font);
+  font-size: 0.975rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  color: var(--vc-ink) !important;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.custom-navbar.is-home .nav-text,
+.custom-navbar.is-home .dropdown-title {
+  font-weight: 500;
+}
+
+.custom-navbar.is-home .nav-link-custom::before {
+  display: none;
+}
+
+.custom-navbar.is-home .nav-link-custom:hover,
+.custom-navbar.is-home .nav-dropdown-custom .dropdown-toggle:hover {
+  background: var(--vc-tone) !important;
+  color: var(--vc-accent-strong) !important;
+  box-shadow: none;
+  transform: none;
+}
+
+.custom-navbar.is-home .nav-link-custom:hover .nav-text {
+  color: inherit;
+  font-weight: 500;
+}
+
+.custom-navbar.is-home .dropdown-icon {
+  color: var(--vc-muted);
+}
+
+.custom-navbar.is-home .nav-dropdown-custom .dropdown-menu {
+  background: var(--vc-white);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 12px 36px rgba(6, 36, 47, 0.14);
+}
+
+.custom-navbar.is-home .dropdown-item-custom {
+  font-family: var(--vc-font) !important;
+  font-weight: 500 !important;
+  font-size: 0.95rem !important;
+  letter-spacing: 0 !important;
+  color: var(--vc-ink) !important;
+}
+
+.custom-navbar.is-home .dropdown-item-custom:hover,
+.custom-navbar.is-home .dropdown-item-custom:focus {
+  background: var(--vc-tone) !important;
+  color: var(--vc-accent-strong) !important;
+  box-shadow: none !important;
+  font-weight: 500 !important;
+}
+
+.custom-navbar.is-home .auth-btn {
+  font-family: var(--vc-font);
+  font-size: 0.975rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  box-shadow: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.custom-navbar.is-home .register-btn {
+  background: var(--vc-accent);
+  color: var(--vc-white);
+}
+
+.custom-navbar.is-home .register-btn:hover {
+  background: var(--vc-accent-strong);
+}
+
+.custom-navbar.is-home .login-btn {
+  background: var(--vc-tone);
+  color: var(--vc-ink);
+}
+
+.custom-navbar.is-home .login-btn:hover {
+  background: var(--vc-tone-strong);
+}
+
+.custom-navbar.is-home .auth-buttons {
+  gap: 0.5rem;
+}
+
+.custom-navbar.is-home a:focus-visible,
+.custom-navbar.is-home button:focus-visible {
+  outline: 3px solid var(--vc-accent) !important;
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
+
+@media (max-width: 992px) {
+  .custom-navbar.is-home .navbar-collapse {
+    background: var(--vc-white) !important;
+    backdrop-filter: none !important;
+    box-shadow: none;
+    margin-top: 0.5rem !important;
+    padding: 0.5rem 0 1rem !important;
+  }
+
+  /* The open menu floats over the page, so it needs a visible edge. */
+  .custom-navbar.is-home:has(.navbar-collapse.show, .navbar-collapse.collapsing) {
+    box-shadow: 0 16px 32px rgba(6, 36, 47, 0.16);
+  }
+
+  .custom-navbar.is-home .right-section {
+    margin-top: 0.75rem;
+  }
+
+  .custom-navbar.is-home .custom-toggler {
+    background: var(--vc-tone);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 0;
+    padding: 0.6rem !important;
+    border-radius: 12px;
+  }
+
+  .custom-navbar.is-home .toggler-icon {
+    background: var(--vc-ink);
+  }
+
+  .custom-navbar.is-home .nav-dropdown-custom .dropdown-menu {
+    background: var(--vc-tone) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .custom-navbar.is-home .auth-buttons {
+    flex-direction: row !important;
+  }
+
+  .custom-navbar.is-home .auth-buttons a {
+    flex: 1 1 0;
+  }
+
+  .custom-navbar.is-home .auth-btn {
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 48px;
+    padding: 0 1rem !important;
+  }
+}
+
 /* Extra Small Mobile (max-width: 400px) */
 @media (max-width: 400px) {
 

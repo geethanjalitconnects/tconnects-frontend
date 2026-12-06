@@ -3,6 +3,8 @@ import React, { useEffect, useState } from "react";
 import api from "../../../config/api";
 import { toast } from "react-hot-toast";
 import "../RecruiterDashboard.css";
+import { toTitleCase } from "../utils/formatText";
+import { confirmDialog } from "../../../components/ConfirmDialog";
 
 export default function ManageJobs() {
   const [jobs, setJobs] = useState([]);
@@ -24,7 +26,7 @@ export default function ManageJobs() {
   }, []);
 
   const deleteJob = async (jobId) => {
-    if (!window.confirm("Are you sure you want to delete this job?")) return;
+    if (!(await confirmDialog({ title: "Delete this job?", message: "The job and its applications will be removed. This can't be undone.", confirmText: "Delete job", danger: true }))) return;
     try {
       await api.delete(`/api/jobs/${jobId}/delete/`);
       toast.success("Job deleted successfully!");
@@ -35,11 +37,10 @@ export default function ManageJobs() {
     }
   };
 
-  // ✅ Status badge helper
+  // Status badge helper
   const getStatusBadge = (job) => {
     if (!job.is_active && job.scheduled_at) {
-      const scheduledDate = new Date(job.scheduled_at);
-      const formatted = scheduledDate.toLocaleString("en-IN", {
+      const formatted = new Date(job.scheduled_at).toLocaleString("en-IN", {
         day: "2-digit",
         month: "short",
         year: "numeric",
@@ -47,51 +48,14 @@ export default function ManageJobs() {
         minute: "2-digit",
         hour12: true,
       });
-      return (
-        <span style={{
-          backgroundColor: "#fff3cd",
-          color: "#856404",
-          border: "1px solid #ffc107",
-          borderRadius: "6px",
-          padding: "3px 10px",
-          fontSize: "0.78rem",
-          fontWeight: "600",
-          whiteSpace: "nowrap",
-        }}>
-          🕒 Scheduled: {formatted}
-        </span>
-      );
+      return <span className="rd-badge rd-badge-scheduled">🕒 Scheduled: {formatted}</span>;
     }
 
     if (job.is_active) {
-      return (
-        <span style={{
-          backgroundColor: "#d1fae5",
-          color: "#065f46",
-          border: "1px solid #6ee7b7",
-          borderRadius: "6px",
-          padding: "3px 10px",
-          fontSize: "0.78rem",
-          fontWeight: "600",
-        }}>
-          ✅ Posted
-        </span>
-      );
+      return <span className="rd-badge rd-badge-active">✅ Posted</span>;
     }
 
-    return (
-      <span style={{
-        backgroundColor: "#f3f4f6",
-        color: "#6b7280",
-        border: "1px solid #d1d5db",
-        borderRadius: "6px",
-        padding: "3px 10px",
-        fontSize: "0.78rem",
-        fontWeight: "600",
-      }}>
-        ⏸ Inactive
-      </span>
-    );
+    return <span className="rd-badge rd-badge-inactive">⏸ Inactive</span>;
   };
 
   if (loading) return <div className="rd-loading">Loading jobs...</div>;
@@ -110,14 +74,14 @@ export default function ManageJobs() {
 
               {/* LEFT SIDE */}
               <div className="rd-job-card-left">
-                <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", marginBottom: "6px" }}>
-                  <h3 className="rd-job-title" style={{ margin: 0 }}>{job.title}</h3>
+                <div className="rd-job-title-row">
+                  <h3 className="rd-job-title">{toTitleCase(job.title)}</h3>
                   {getStatusBadge(job)}
                 </div>
 
                 <p className="rd-job-meta">
-                  <span>Category:</span> {job.category || "N/A"} &nbsp;|&nbsp;
-                  <span>Location:</span> {job.location || "N/A"} &nbsp;|&nbsp;
+                  <span>Category:</span> {toTitleCase(job.category) || "N/A"} &nbsp;|&nbsp;
+                  <span>Location:</span> {toTitleCase(job.location) || "N/A"} &nbsp;|&nbsp;
                   <span>Type:</span> {job.employment_type || "N/A"} &nbsp;|&nbsp;
                   <span>Salary:</span> {job.salary_range || "N/A"}
                 </p>

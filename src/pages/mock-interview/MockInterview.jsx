@@ -1,20 +1,47 @@
 /**
- * MockInterview.jsx
- * -----------------
- * All original UI preserved exactly.
- * Upgrade button  → redirect to /pricing (always)
- * Schedule button → redirect to /pricing (if no access)
- * Schedule button → open schedule modal  (if has access)
- * No payment modals in this page.
+ * MockInterview.jsx  — v2 (white premium layout, logo colours)
+ * ---------------------------------------------------------
+ * Logic is unchanged from v1:
+ *   Upgrade button  → redirect to /pricing (always)
+ *   Schedule button → redirect to /pricing (if no access)
+ *   Schedule button → open schedule modal  (if has access)
+ *   No payment modals in this page.
+ * Only the layout and class names changed. Buttons now use CSS classes instead of inline colours.
  */
 
 import React, { useState, useEffect, useContext } from "react";
-import { Modal, Button, Form, Alert, Card } from "react-bootstrap";
+import { Modal, Form, Alert } from "react-bootstrap";
 import { useNavigate, useLocation } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
 import useAccessStatus from "../../hooks/useAccessStatus";
 import api from "../../config/api";
 import "./MockInterview.css";
+
+/* ---------- display helpers ---------- */
+const parseDate = (d) => {
+  if (!d) return null;
+  const dt = new Date(`${d}T00:00:00`);
+  return isNaN(dt.getTime()) ? null : dt;
+};
+const fmtTime = (t) => {
+  if (!t) return "";
+  const [h, m] = String(t).split(":");
+  const hr = parseInt(h, 10);
+  if (isNaN(hr)) return t;
+  return `${hr % 12 || 12}:${(m || "00").slice(0, 2)} ${hr >= 12 ? "PM" : "AM"}`;
+};
+
+/* ---------- icons (same line style as the jobs pages) ---------- */
+const Icon = ({ children }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">{children}</svg>
+);
+const IconVideo = () => (<Icon><rect x="2.5" y="6" width="13" height="12" rx="2.5" /><path d="m15.5 10.5 6-3.5v10l-6-3.5" /></Icon>);
+const IconChat = () => (<Icon><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z" /><path d="M8.5 11h7M8.5 14h4" /></Icon>);
+const IconCalendar = () => (<Icon><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></Icon>);
+const IconClock = () => (<Icon><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></Icon>);
+const IconLock = () => (<Icon><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></Icon>);
+const IconCheck = () => (<Icon><path d="m5 12.5 4.5 4.5L19 7.5" /></Icon>);
+const IconArrow = () => (<Icon><path d="M5 12h14M13 6l6 6-6 6" /></Icon>);
 
 export default function MockInterview() {
   const navigate = useNavigate();
@@ -36,8 +63,6 @@ export default function MockInterview() {
     job_role: "", experience: "", scheduled_date: "", scheduled_time: "",
     ampm: "AM", email: "", interviewer_preference: "", special_requests: "",
   });
-
-  const btnColor = mockAllowed ? "#efbf04" : "#0d6efd";
 
   useEffect(() => {
     if (user) loadUpcoming();
@@ -108,20 +133,20 @@ export default function MockInterview() {
   };
 
   return (
-    <div className="mock-container">
+    <div className="mock-page">
 
-      <div style={{ position: "absolute", right: 30, top: 90 }}>
-        <Button
-          onClick={handleUpgradeClick}
-          style={{ background: btnColor, border: "none", color: "#fff", fontWeight: 600 }}
-        >
-          {mockAllowed ? "✅ Active" : "Upgrade"}
-        </Button>
-      </div>
+      {/* ===== HERO ===== */}
+      <section className="mock-hero">
+        {mockAllowed ? (
+          <span className="mock-status"><IconCheck /> Active</span>
+        ) : (
+          <button type="button" className="mock-btn mock-btn-light mock-upgrade" onClick={handleUpgradeClick}>
+            Upgrade
+          </button>
+        )}
 
-      <section className="mock-hero-section">
         <div className="mock-hero-content">
-          <span className="mock-hero-badge">INTERVIEW PREPARATION</span>
+          <span className="mock-hero-badge">Interview preparation</span>
           <h1 className="mock-hero-title">
             Master Your Career With Professional{" "}
             <span className="mock-highlight">Mock Interviews</span>
@@ -130,60 +155,102 @@ export default function MockInterview() {
             Practice real interview scenarios, gain expert feedback, and build
             the confidence needed to ace your next opportunity.
           </p>
-          <Button
-            onClick={handleScheduleClick}
-            style={{ background: btnColor, border: "none", color: "#fff", fontWeight: 600 }}
-          >
+          <button type="button" className="mock-btn mock-btn-primary mock-btn-lg" onClick={handleScheduleClick}>
             Schedule Mock Interview
-          </Button>
+            <i><IconArrow /></i>
+          </button>
         </div>
+
+        <ul className="mock-points">
+          <li>
+            <span className="mock-point-icon"><IconVideo /></span>
+            <div><strong>Real scenarios</strong><span>Practice live, one-on-one</span></div>
+          </li>
+          <li>
+            <span className="mock-point-icon"><IconChat /></span>
+            <div><strong>Expert feedback</strong><span>Know exactly what to improve</span></div>
+          </li>
+          <li>
+            <span className="mock-point-icon"><IconCalendar /></span>
+            <div><strong>Your schedule</strong><span>Pick the date and time</span></div>
+          </li>
+        </ul>
       </section>
 
+      {/* ===== CONTENT ===== */}
       <div className="mock-content">
         {success && <Alert variant="success" onClose={() => setSuccess("")} dismissible>{success}</Alert>}
         {error   && <Alert variant="danger"  onClose={() => setError("")}   dismissible>{error}</Alert>}
 
         {!accessLoading && user && !mockAllowed && (
-          <Alert variant="warning" style={{ borderRadius: 12 }}>
-            🔒 {mockReason || "Purchase access to schedule mock interviews."}{" "}
-            <Alert.Link onClick={() => navigate("/pricing")} style={{ fontWeight: 700, cursor: "pointer" }}>
-              View Pricing →
-            </Alert.Link>
-          </Alert>
+          <div className="mock-lock">
+            <span className="mock-lock-icon"><IconLock /></span>
+            <p>{mockReason || "Purchase access to schedule mock interviews."}</p>
+            <button type="button" className="mock-btn mock-btn-soft" onClick={() => navigate("/pricing")}>
+              View pricing
+            </button>
+          </div>
         )}
 
-        <h3>Your Upcoming Interviews</h3>
+        <h2 className="mock-section-title">Your upcoming interviews</h2>
 
         {loading ? (
-          <p>Loading...</p>
+          <p className="mock-state">Loading…</p>
         ) : upcoming.length === 0 ? (
-          <p style={{ color: "#6c7a7a" }}>No interviews scheduled yet.</p>
+          <div className="mock-empty">
+            <span className="mock-empty-icon"><IconCalendar /></span>
+            <p className="mock-empty-title">No interviews scheduled yet</p>
+            <p className="mock-empty-text">Book a session and it will show up here with your meeting link.</p>
+            <button type="button" className="mock-btn mock-btn-primary" onClick={handleScheduleClick}>
+              Schedule an interview
+            </button>
+          </div>
         ) : (
-          upcoming.map((i) => (
-            <Card key={i.id} style={{ marginBottom: 15, borderRadius: 12 }}>
-              <Card.Body>
-                <h5>{i.job_role}</h5>
-                <p style={{ marginBottom: 4 }}>📅 {i.scheduled_date} &nbsp; ⏰ {i.scheduled_time}</p>
-                <a href={i.meeting_link} target="_blank" rel="noopener noreferrer"
-                  style={{ color: "#0097a7", fontWeight: 600 }}>
-                  Join Meeting →
-                </a>
-              </Card.Body>
-            </Card>
-          ))
+          <div className="mock-list">
+            {upcoming.map((i) => {
+              const dt = parseDate(i.scheduled_date);
+              return (
+                <article key={i.id} className="mock-card">
+                  <div className="mock-date">
+                    <b>{dt ? dt.getDate() : "–"}</b>
+                    <span>{dt ? dt.toLocaleString("en-IN", { month: "short" }) : ""}</span>
+                  </div>
+
+                  <div className="mock-card-main">
+                    <h3 className="mock-card-title">{i.job_role}</h3>
+                    <ul className="mock-meta">
+                      <li>
+                        <IconCalendar />
+                        {dt
+                          ? dt.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+                          : i.scheduled_date}
+                      </li>
+                      <li><IconClock />{fmtTime(i.scheduled_time)}</li>
+                    </ul>
+                  </div>
+
+                  {i.meeting_link && (
+                    <a className="mock-btn mock-btn-primary" href={i.meeting_link} target="_blank" rel="noopener noreferrer">
+                      Join meeting
+                    </a>
+                  )}
+                </article>
+              );
+            })}
+          </div>
         )}
       </div>
 
       {/* Schedule Modal — only opens when mockAllowed is true */}
-      <Modal show={showSchedule} onHide={() => setShowSchedule(false)} centered>
+      <Modal show={showSchedule} onHide={() => setShowSchedule(false)} centered dialogClassName="mock-modal">
         <Modal.Header closeButton>
-          <Modal.Title>Schedule Mock Interview</Modal.Title>
+          <Modal.Title>Schedule mock interview</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           <Form onSubmit={handleSubmit}>
 
             <Form.Group className="mb-3">
-              <Form.Label>Job Role *</Form.Label>
+              <Form.Label>Job role *</Form.Label>
               <Form.Control name="job_role" value={form.job_role} onChange={handleChange} required />
             </Form.Group>
 
@@ -226,7 +293,7 @@ export default function MockInterview() {
             </div>
 
             <Form.Group className="mb-3">
-              <Form.Label>Interviewer Preference</Form.Label>
+              <Form.Label>Interviewer preference</Form.Label>
               <Form.Select name="interviewer_preference" value={form.interviewer_preference} onChange={handleChange}>
                 <option value="">No preference</option>
                 <option value="industry-expert">Industry Expert</option>
@@ -236,14 +303,14 @@ export default function MockInterview() {
             </Form.Group>
 
             <Form.Group className="mb-3">
-              <Form.Label>Special Requests</Form.Label>
+              <Form.Label>Special requests</Form.Label>
               <Form.Control as="textarea" rows={3} name="special_requests"
                 value={form.special_requests} onChange={handleChange} />
             </Form.Group>
 
-            <div className="text-end">
-              <Button variant="secondary" onClick={() => setShowSchedule(false)} className="me-2">Cancel</Button>
-              <Button type="submit" style={{ background: btnColor, border: "none", color: "#fff" }}>Schedule</Button>
+            <div className="mock-modal-actions">
+              <button type="button" className="mock-btn mock-btn-soft" onClick={() => setShowSchedule(false)}>Cancel</button>
+              <button type="submit" className="mock-btn mock-btn-primary">Schedule</button>
             </div>
 
           </Form>

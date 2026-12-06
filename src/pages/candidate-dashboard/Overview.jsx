@@ -18,6 +18,14 @@ export default function Overview() {
       .catch((err) => console.error("Dashboard stats fetch error:", err));
   }, []);
 
+  const CARDS = [
+    { icon: "bi-briefcase", value: stats.applied_jobs, label: "Applied Jobs" },
+    { icon: "bi-journal-check", value: stats.applied_internships, label: "Applied Internships" },
+    { icon: "bi-bookmark-heart", value: stats.saved_jobs, label: "Saved Jobs" },
+    { icon: "bi-bookmarks", value: stats.saved_internships, label: "Saved Internships" },
+    { icon: "bi-mortarboard", value: stats.ongoing_courses, label: "Ongoing Courses" },
+  ];
+
   return (
     <div className="cd-overview">
 
@@ -31,47 +39,15 @@ export default function Overview() {
 
       {/* Stats Grid */}
       <div className="cd-stats-grid">
-
-        <div className="cd-stat-card">
-          <div className="cd-stat-icon">📝</div>
-          <div>
-            <h3 className="cd-stat-number">{stats.applied_jobs}</h3>
-            <p className="cd-stat-label">Applied Jobs</p>
+        {CARDS.map((c) => (
+          <div className="cd-stat-card" key={c.label}>
+            <div className="cd-stat-icon"><i className={`bi ${c.icon}`} /></div>
+            <div>
+              <h3 className="cd-stat-number">{c.value}</h3>
+              <p className="cd-stat-label">{c.label}</p>
+            </div>
           </div>
-        </div>
-
-        <div className="cd-stat-card">
-          <div className="cd-stat-icon">📝</div>
-          <div>
-            <h3 className="cd-stat-number">{stats.applied_internships}</h3>
-            <p className="cd-stat-label">Applied Internships</p>
-          </div>
-        </div>
-
-        <div className="cd-stat-card">
-          <div className="cd-stat-icon">💾</div>
-          <div>
-            <h3 className="cd-stat-number">{stats.saved_jobs}</h3>
-            <p className="cd-stat-label">Saved Jobs</p>
-          </div>
-        </div>
-
-        <div className="cd-stat-card">
-          <div className="cd-stat-icon">💾</div>
-          <div>
-            <h3 className="cd-stat-number">{stats.saved_internships}</h3>
-            <p className="cd-stat-label">Saved Internships</p>
-          </div>
-        </div>
-
-        <div className="cd-stat-card">
-          <div className="cd-stat-icon">🎓</div>
-          <div>
-            <h3 className="cd-stat-number">{stats.ongoing_courses}</h3>
-            <p className="cd-stat-label">Ongoing Courses</p>
-          </div>
-        </div>
-
+        ))}
       </div>
     </div>
   );

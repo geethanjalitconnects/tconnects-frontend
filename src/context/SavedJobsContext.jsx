@@ -6,7 +6,7 @@ const SavedJobsContext = createContext();
 
 export const useSavedJobs = () => useContext(SavedJobsContext);
 
-export function SavedJobsProvider({ children }) {
+export function SavedJobsProvider({ children, enabled = true }) {
   const [savedIds, setSavedIds] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -42,12 +42,15 @@ export function SavedJobsProvider({ children }) {
     await loadSaved();
   };
 
+  // Waits for the login check, so requests run in the same order as before
+  // even though the homepage now renders during that check.
   useEffect(() => {
+    if (!enabled) return undefined;
     loadSaved();
     const onFocus = () => loadSaved();
     window.addEventListener("focus", onFocus);
     return () => window.removeEventListener("focus", onFocus);
-  }, []);
+  }, [enabled]);
 
   return (
     <SavedJobsContext.Provider value={{ savedIds, loading, toggleSave, refreshSaved }}>

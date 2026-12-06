@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react";
 import api from "../../../config/api";
 import "../RecruiterDashboard.css";
+import { toTitleCase, cleanText, cleanLine, toList, formatByRule } from "../utils/formatText";
 
 export default function PostInternship() {
   const [saving, setSaving] = useState(false);
@@ -64,6 +65,24 @@ export default function PostInternship() {
   const handleChange = (e) =>
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
 
+  // Clean up pasted / typed content as soon as the recruiter leaves a field
+  const RULES = {
+    title: "title",
+    category: "title",
+    location: "title",
+    stipend: "line",
+    duration: "line",
+    description: "text",
+    responsibilities: "list",
+    skills: "titlelist",
+    eligibility: "titlelist",
+  };
+  const handleBlur = (e) => {
+    const { name, value } = e.target;
+    const rule = RULES[name];
+    if (rule) setForm((prev) => ({ ...prev, [name]: formatByRule(rule, value) }));
+  };
+
   const handleSubmit = async () => {
     setSaving(true);
     setMessage("");
@@ -79,27 +98,21 @@ export default function PostInternship() {
 
     try {
       const payload = {
-        title: form.title,
+        title: toTitleCase(form.title),
         // company_name comes from recruiter company profile (auto-filled)
         company_name: companyData.company_name || "Company",
-        category: form.category || "",
+        category: toTitleCase(form.category),
         // if form.location empty, fall back to company location
-        location: form.location || companyData.company_location || "",
+        location: toTitleCase(form.location || companyData.company_location || ""),
         internship_type: form.internship_type,
-        stipend: form.stipend || "",
-        duration: form.duration || "",
+        stipend: cleanLine(form.stipend),
+        duration: cleanLine(form.duration),
         // backend requires full_description and short_description (serializer expects both)
-        full_description: form.description,
-        short_description: form.description.substring(0, 120),
-        responsibilities: form.responsibilities
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
-        skills: form.skills
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
-        eligibility: form.eligibility || "",
+        full_description: cleanText(form.description),
+        short_description: cleanText(form.description).substring(0, 120),
+        responsibilities: toList(form.responsibilities),
+        skills: toList(form.skills, { title: true }),
+        eligibility: toList(form.eligibility, { title: true }).join(", "),
         application_deadline:
           form.post_type === "Schedule for later" ? form.schedule_date : null,
         is_active: true,
@@ -150,17 +163,17 @@ export default function PostInternship() {
 
           <div className="rd-form-group">
             <label className="rd-label">Internship Title</label>
-            <input name="title" value={form.title} onChange={handleChange} className="rd-input" placeholder="e.g., Risk Analyst Intern, Financial Risk Intern, Operational Risk Intern"  />
+            <input name="title" value={form.title} onChange={handleChange} onBlur={handleBlur} className="rd-input" placeholder="e.g., Risk Analyst Intern, Financial Risk Intern, Operational Risk Intern"  />
           </div>
 
           <div className="rd-form-group">
             <label className="rd-label">Category</label>
-            <input name="category" value={form.category} onChange={handleChange} className="rd-input" placeholder="Risk Management, Financial Risk, Operational Risk, Compliance Risk"  />
+            <input name="category" value={form.category} onChange={handleChange} onBlur={handleBlur} className="rd-input" placeholder="Risk Management, Financial Risk, Operational Risk, Compliance Risk"  />
           </div>
 
           <div className="rd-form-group">
             <label className="rd-label">Location</label>
-            <input name="location" value={form.location} onChange={handleChange} className="rd-input" placeholder="City, State (optional — will use company location if left blank)" />
+            <input name="location" value={form.location} onChange={handleChange} onBlur={handleBlur} className="rd-input" placeholder="City, State (optional — will use company location if left blank)" />
           </div>
 
           <div className="rd-form-group">
@@ -173,32 +186,32 @@ export default function PostInternship() {
 
           <div className="rd-form-group">
             <label className="rd-label">Stipend</label>
-            <input name="stipend" value={form.stipend} onChange={handleChange} className="rd-input" placeholder="₹5,000 – ₹15,000 or Unpaid" />
+            <input name="stipend" value={form.stipend} onChange={handleChange} onBlur={handleBlur} className="rd-input" placeholder="₹5,000 – ₹15,000 or Unpaid" />
           </div>
 
           <div className="rd-form-group">
             <label className="rd-label">Duration</label>
-            <input name="duration" value={form.duration} onChange={handleChange} className="rd-input" placeholder="2 Months, 6 Months..." />
+            <input name="duration" value={form.duration} onChange={handleChange} onBlur={handleBlur} className="rd-input" placeholder="2 Months, 6 Months..." />
           </div>
 
           <div className="rd-form-group rd-full">
             <label className="rd-label">Description</label>
-            <textarea name="description" value={form.description} onChange={handleChange} className="rd-textarea" placeholder="Describe the internship: assisting in risk analysis, preparing reports, monitoring KRIs, validating data, supporting audits..." />
+            <textarea name="description" value={form.description} onChange={handleChange} onBlur={handleBlur} className="rd-textarea" placeholder="Describe the internship: assisting in risk analysis, preparing reports, monitoring KRIs, validating data, supporting audits..." />
           </div>
 
           <div className="rd-form-group rd-full">
-            <label className="rd-label">Responsibilities (comma separated)</label>
-            <textarea name="responsibilities" value={form.responsibilities} onChange={handleChange} className="rd-textarea" placeholder="e.g., Assist in research, Create reports" />
+            <label className="rd-label">Responsibilities (one point per line)</label>
+            <textarea name="responsibilities" value={form.responsibilities} onChange={handleChange} onBlur={handleBlur} className="rd-textarea" placeholder="Paste or type one point per line — e.g. Assist in research" />
           </div>
 
           <div className="rd-form-group rd-full">
             <label className="rd-label">Skills Required (comma separated)</label>
-            <input name="skills" value={form.skills} onChange={handleChange} className="rd-input" placeholder="Excel, SQL, Power BI, Risk Analysis, Data Interpretation, Reporting"  />
+            <input name="skills" value={form.skills} onChange={handleChange} onBlur={handleBlur} className="rd-input" placeholder="Excel, SQL, Power BI, Risk Analysis, Data Interpretation, Reporting"  />
           </div>
 
           <div className="rd-form-group rd-full">
             <label className="rd-label">Eligibility</label>
-            <input name="eligibility" value={form.eligibility} onChange={handleChange} className="rd-input" placeholder="B.Tech, BBA, etc." />
+            <input name="eligibility" value={form.eligibility} onChange={handleChange} onBlur={handleBlur} className="rd-input" placeholder="B.Tech, BBA, etc." />
           </div>
 
         </div>

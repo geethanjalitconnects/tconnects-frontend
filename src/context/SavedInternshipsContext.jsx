@@ -4,7 +4,7 @@ import api from "../config/api";
 const SavedInternshipsContext = createContext();
 export const useSavedInternships = () => useContext(SavedInternshipsContext);
 
-export function SavedInternshipsProvider({ children }) {
+export function SavedInternshipsProvider({ children, enabled = true }) {
   const [savedIds, setSavedIds] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -37,13 +37,16 @@ export function SavedInternshipsProvider({ children }) {
     }
   };
 
+  // Waits for the login check, so requests run in the same order as before
+  // even though the homepage now renders during that check.
   useEffect(() => {
+    if (!enabled) return undefined;
     loadSaved();
 
     const onFocus = () => loadSaved();
     window.addEventListener("focus", onFocus);
     return () => window.removeEventListener("focus", onFocus);
-  }, []);
+  }, [enabled]);
 
   return (
     <SavedInternshipsContext.Provider

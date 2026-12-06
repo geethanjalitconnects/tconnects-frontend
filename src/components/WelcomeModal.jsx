@@ -2,7 +2,29 @@ import React, { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import "./WelcomeModal.css";
 
-const TC_LOGO = "/assets/TconnectsNewLogo.png";
+/* src/assets/vc-logo.png (path relative to src/components) */
+import vcLogo from "../assets/vc-logo.png";
+
+const Arrow = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+);
+
+const CapIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M2 9l10-5 10 5-10 5z" />
+    <path d="M6 11v5c3 2 9 2 12 0v-5" />
+  </svg>
+);
+
+const BriefcaseIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3 9h18v11H3z" />
+    <path d="M9 9V6h6v3" />
+    <path d="M3 14h18" />
+  </svg>
+);
 
 export default function WelcomeModal({ currentUser }) {
   const navigate = useNavigate();
@@ -14,24 +36,36 @@ export default function WelcomeModal({ currentUser }) {
     const onHome = window.location.pathname === "/";
     const dismissed = localStorage.getItem("tc_welcome_dismissed");
 
-    // ✅ FIX 1: Never show if user is logged in
+    // Never show if user is logged in
     if (currentUser) {
       setOpen(false);
       return;
     }
 
-    // ✅ FIX 2: Don't show if user just logged out (session started logged in)
-    // We track if the page was loaded while logged in — if so, don't show modal
+    // Don't show if the session started logged in (e.g. user just logged out)
     if (initialUserRef.current !== null) {
       return;
     }
 
-    // Only show for genuine first-time visitors (never logged in this session)
+    // Only show for genuine first-time visitors
     if (onHome && !dismissed) {
       const t = setTimeout(() => setOpen(true), 350);
       return () => clearTimeout(t);
     }
   }, [currentUser]);
+
+  /* Esc to close + lock page scroll while open */
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
   const close = (dontShowAgain = false) => {
     setOpen(false);
@@ -40,54 +74,64 @@ export default function WelcomeModal({ currentUser }) {
     }
   };
 
-  const handleCandidate = () => {
+  const choose = (role) => {
     localStorage.setItem("tc_welcome_dismissed", "true");
     setOpen(false);
-    navigate("/register?role=candidate");
-  };
-
-  const handleRecruiter = () => {
-    localStorage.setItem("tc_welcome_dismissed", "true");
-    setOpen(false);
-    navigate("/register?role=recruiter");
+    navigate(`/register?role=${role}`);
   };
 
   if (!open) return null;
 
   return (
-    <div className="tc-modal-overlay" onClick={() => close(false)}>
-      <div className="tc-modal-card" onClick={(e) => e.stopPropagation()}>
-        <div className="tc-modal-top">
-          <img src={TC_LOGO} alt="TC" className="tc-modal-logo" />
+    <div className="vcw-overlay" onClick={() => close(false)}>
+      <div
+        className="vcw-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="vcw-title"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button className="vcw-close" aria-label="Close" onClick={() => close(false)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+
+        <div className="vcw-brand">
+          <img src={vcLogo} alt="VConnects" />
         </div>
 
-        <h2 className="tc-modal-title">Welcome to VConnects! 🎉</h2>
-
-        <p className="tc-modal-sub">
-          Create your profile to get personalized job recommendations and apply instantly.
+        <h2 id="vcw-title" className="vcw-title">
+          Your career,
           <br />
-          <strong>Recruiters:</strong> Build your hiring pipeline and post opportunities with ease.
-        </p>
+          <span className="vcw-grad">fully connected.</span>
+        </h2>
 
-        <div className="tc-modal-actions">
-          <button className="tc-btn tc-btn-primary" onClick={handleCandidate}>
-            Continue as Candidate
+        <p className="vcw-sub">Jobs, internships, interviews and mentors in one place.</p>
+
+        <div className="vcw-roles">
+          <button className="vcw-role vcw-role-main" onClick={() => choose("candidate")}>
+            <span className="vcw-ico"><CapIcon /></span>
+            <span className="vcw-rt">
+              <b>I want to get hired</b>
+              <small>Find jobs, internships and mentors</small>
+            </span>
+            <i className="vcw-go"><Arrow /></i>
           </button>
 
-          <button className="tc-btn tc-btn-secondary" onClick={handleRecruiter}>
-            Continue as Recruiter
+          <button className="vcw-role" onClick={() => choose("recruiter")}>
+            <span className="vcw-ico"><BriefcaseIcon /></span>
+            <span className="vcw-rt">
+              <b>I'm hiring</b>
+              <small>Post roles and meet talent</small>
+            </span>
+            <i className="vcw-go"><Arrow /></i>
           </button>
         </div>
 
-        <div className="tc-modal-footer">
-          <button className="tc-link-muted" onClick={() => close(true)}>
-            Maybe later — don't show again
-          </button>
-
-          <button className="tc-close-btn" aria-label="close" onClick={() => close(false)}>
-            ✕
-          </button>
-        </div>
+        <button className="vcw-later" onClick={() => close(true)}>
+          Maybe later, don't show again
+        </button>
       </div>
     </div>
   );

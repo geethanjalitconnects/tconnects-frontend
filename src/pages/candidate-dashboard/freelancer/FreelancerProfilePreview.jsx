@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import api from "../../../config/api";
 import toast from "react-hot-toast";
 import "./Freelancer.css";
+import { confirmDialog } from "../../../components/ConfirmDialog";
 
 export default function FreelancerProfilePreview() {
   const [data, setData] = useState({
@@ -59,7 +60,7 @@ export default function FreelancerProfilePreview() {
 
   // ⭐ DELETE FREELANCER PROFILE
   const deleteProfile = async () => {
-    if (!window.confirm("Are you sure you want to delete your freelancer profile? This cannot be undone.")) {
+    if (!(await confirmDialog({ title: "Delete your freelancer profile?", message: "Recruiters will no longer find you. This can't be undone.", confirmText: "Delete profile", danger: true }))) {
       return;
     }
 

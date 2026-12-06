@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import api from "../../config/api";
 import "./CandidateDashboard.css";
+import { confirmDialog } from "../../components/ConfirmDialog";
 
 const Profile = () => {
   const [userData, setUserData] = useState({
@@ -114,7 +115,7 @@ const Profile = () => {
 
   // DELETE RESUME
   const handleResumeDelete = async () => {
-    if (!window.confirm("Are you sure you want to delete your resume?")) return;
+    if (!(await confirmDialog({ title: "Delete your resume?", message: "You'll need to upload a resume again before applying to jobs.", confirmText: "Delete resume", danger: true }))) return;
 
     try {
       await api.delete("/api/profiles/candidate/delete-resume/");

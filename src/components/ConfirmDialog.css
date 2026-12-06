@@ -1,0 +1,30 @@
+/* In-page confirm dialog (VConnects teal palette) */
+.vc-dlg-backdrop {
+  position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: rgba(14, 84, 112, 0.35); backdrop-filter: blur(2px); animation: vc-dlg-fade 0.15s ease-out;
+}
+.vc-dlg {
+  width: 100%; max-width: 420px; background: #fff; border-radius: 18px; padding: 26px 24px 20px; text-align: center;
+  box-shadow: 0 24px 60px rgba(11, 100, 133, 0.25); animation: vc-dlg-pop 0.18s ease-out; font-family: inherit;
+}
+.vc-dlg-icon {
+  width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: #E6F7FB; color: #0AA5C8; font-size: 24px;
+}
+.vc-dlg-icon.danger { background: #FDECEC; color: #D64545; }
+.vc-dlg h3 { margin: 0 0 6px; font-size: 1.15rem; font-weight: 800; color: #0E5470; }
+.vc-dlg p { margin: 0; color: #4A6B7A; font-size: 0.95rem; line-height: 1.5; white-space: pre-line; }
+.vc-dlg-actions { display: flex; gap: 10px; margin-top: 22px; }
+.vc-dlg-btn {
+  flex: 1; height: 44px; border-radius: 12px; font-weight: 700; font-size: 0.95rem; cursor: pointer; border: 1.5px solid transparent;
+  transition: transform 0.1s, filter 0.15s;
+}
+.vc-dlg-btn:active { transform: scale(0.98); }
+.vc-dlg-btn:focus-visible { outline: 3px solid rgba(10, 165, 200, 0.35); outline-offset: 2px; }
+.vc-dlg-btn.primary { background: linear-gradient(135deg, #0A7FA3, #0AA5C8); color: #fff; }
+.vc-dlg-btn.danger { background: #D64545; color: #fff; }
+.vc-dlg-btn.primary:hover, .vc-dlg-btn.danger:hover { filter: brightness(1.06); }
+.vc-dlg-btn.ghost { background: #fff; color: #0A7FA3; border-color: #CDEFF7; }
+.vc-dlg-btn.ghost:hover { background: #F4FAFC; }
+@keyframes vc-dlg-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes vc-dlg-pop { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: none; } }

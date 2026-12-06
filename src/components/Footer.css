@@ -1,255 +1,39 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Anton&display=swap');
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
-.footer-social-links {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
+/* =========================================================
+   Shared footer: red, big condensed headline, link columns, giant wordmark.
+   Every class starts with .sf so it cannot clash with other pages.
+========================================================= */
+.sf{--sf-s:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --sf-a:'Anton','Impact','Arial Narrow',sans-serif;
+  position:relative;z-index:2;background:#d8310f;color:#fff1ec;border-radius:40px 40px 0 0;
+  padding:clamp(56px,8vw,140px) 0 0;overflow:hidden;font-family:var(--sf-s);line-height:1.5}
+.sf *{box-sizing:border-box}
+.sf h2,.sf h3,.sf p{margin:0}
+.sf a{text-decoration:none}
 
-/* Enhanced Social Media Icons */
-.footer-social-icon {
-  color: #006064 !important;
-  font-size: 1.3rem;
-  padding: 0.75rem;
-  margin: 0 0.25rem;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.3);
-  border: 1px solid rgba(0, 96, 100, 0.2);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  text-decoration: none;
-  width: 45px;
-  height: 45px;
-}
+.sf-wrap{width:calc(100% - clamp(32px,3.2vw,64px));margin:0 auto}
+.sf-top{display:flex;align-items:flex-end;justify-content:space-between;gap:32px;padding-bottom:clamp(36px,5vw,90px);border-bottom:1px solid #ffffff47}
+.sf .sf-h{font-family:var(--sf-a);font-weight:400;text-transform:uppercase;letter-spacing:0;color:#fff4f0;font-size:clamp(48px,6.4vw,150px);line-height:1.02}
+.sf .sf-btn{flex:none;background:#fff3ee;color:#6a1604;font:700 clamp(16px,1.35vw,26px) var(--sf-s);padding:clamp(16px,1.6vw,30px) clamp(28px,2.6vw,52px);border-radius:999px;transition:transform .3s,box-shadow .3s}
+.sf .sf-btn:hover{transform:translateY(-3px);box-shadow:0 16px 36px #5a110055}
 
-.footer-social-icon:hover {
-  color: #ffffff !important;
-  background: linear-gradient(135deg, #006064 0%, #00838f 100%);
-  transform: translateY(-2px) scale(1.05);
-  box-shadow: 0 6px 20px rgba(0, 96, 100, 0.4);
-  text-decoration: none;
-}
+.sf-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;padding-top:clamp(32px,4vw,64px)}
+.sf .sf-cols h3{font:700 clamp(16px,1.25vw,24px) var(--sf-s);letter-spacing:0;color:#fff1ec;margin-bottom:clamp(14px,1.3vw,24px)}
+.sf-cols a,.sf-link{display:block;width:fit-content;padding:5px 0;background:none;border:0;cursor:pointer;text-align:left;font:500 clamp(15px,1.3vw,25px)/1.5 var(--sf-s);color:#ffe7df;transition:opacity .2s}
+.sf-cols a:hover,.sf-link:hover{opacity:.7;text-decoration:underline;text-underline-offset:4px}
 
-/* Specific hover effects for each platform */
-.footer-social-icon:hover svg {
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
-}
+.sf-bottom{margin-top:clamp(40px,6vw,110px);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;font:500 clamp(13px,1.15vw,22px) var(--sf-s);color:#ffd5c9}
+.sf-bottom nav{display:flex;gap:clamp(16px,2vw,36px)}
+.sf-bottom a{color:#ffd5c9}
+.sf-bottom a:hover{text-decoration:underline;text-underline-offset:4px}
 
-/* LinkedIn specific styling */
-.footer-social-icon[aria-label="LinkedIn"]:hover {
-  background: linear-gradient(135deg, #0077b5 0%, #005885 100%);
-  box-shadow: 0 6px 20px rgba(0, 119, 181, 0.4);
-}
+.sf-mark{display:block;width:calc(100% - clamp(32px,3.2vw,64px));height:auto;margin:clamp(20px,3vw,56px) auto clamp(24px,3vw,56px)}
+.sf-mark text{font:800 150px var(--sf-s);fill:#fff1ec}
 
-/* Instagram specific styling */
-.footer-social-icon[aria-label="Instagram"]:hover {
-  background: linear-gradient(135deg, #e4405f 0%, #833ab4 50%, #fccc63 100%);
-  box-shadow: 0 6px 20px rgba(228, 64, 95, 0.4);
-}
+.sf a:focus-visible,.sf button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
-/* Mobile responsive for social icons */
-@media (max-width: 768px) {
-  .footer-social-links {
-    justify-content: center;
-    margin-top: 1.5rem;
-  }
-  
-  .footer-social-icon {
-    font-size: 1.2rem;
-    width: 42px;
-    height: 42px;
-    padding: 0.65rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .footer-social-icon {
-    font-size: 1.1rem;
-    width: 40px;
-    height: 40px;
-    padding: 0.6rem;
-    margin: 0 0.15rem;
-  }
-}
-
-/* Animation for social icons */
-@keyframes social-pulse {
-  0% {
-    transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(0, 96, 100, 0.4);
-  }
-  70% {
-    transform: scale(1.02);
-    box-shadow: 0 0 0 8px rgba(0, 96, 100, 0);
-  }
-  100% {
-    transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(0, 96, 100, 0);
-  }
-}
-
-/* Optional: Add subtle pulse animation on hover */
-.footer-social-icon:hover {
-  animation: social-pulse 0.6s ease-out;
-}
-
-/* High contrast mode for social icons */
-@media (prefers-contrast: high) {
-  .footer-social-icon {
-    background: #ffffff !important;
-    border: 2px solid #000000 !important;
-    color: #000000 !important;
-  }
-  
-  .footer-social-icon:hover {
-    background: #000000 !important;
-    color: #ffffff !important;
-  }
-}
-
-/* Reduced motion for social icons */
-@media (prefers-reduced-motion: reduce) {
-  .footer-social-icon:hover {
-    transform: none !important;
-    animation: none !important;
-  }
-}
-/* ============================================================
-   📱 FULL RESPONSIVE LAYOUT FOR FOOTER (ALL SCREEN SIZES)
-   ============================================================ */
-
-/* Tablet (max-width: 992px) */
-@media (max-width: 992px) {
-  .footer-container {
-    padding: 2rem 1.5rem !important;
-  }
-
-  .footer-columns {
-    display: grid !important;
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 2rem !important;
-  }
-
-  .footer-column h4 {
-    font-size: 1.1rem !important;
-  }
-
-  .footer-links a {
-    font-size: 0.95rem !important;
-  }
-
-  .footer-social-links {
-    justify-content: flex-start !important;
-  }
-}
-
-/* Mobile (max-width: 600px) */
-@media (max-width: 600px) {
-
-  /* Footer padding */
-  .footer-container {
-    padding: 2rem 1rem !important;
-  }
-
-  /* Stack columns vertically */
-  .footer-columns {
-    grid-template-columns: 1fr !important;
-    text-align: center !important;
-  }
-
-  .footer-column h4 {
-    font-size: 1.05rem !important;
-    margin-bottom: 0.8rem !important;
-  }
-
-  .footer-links a {
-    display: block !important;
-    margin: 0.35rem 0 !important;
-    font-size: 0.9rem !important;
-  }
-
-  /* Social icons centered */
-  .footer-social-links {
-    justify-content: center !important;
-    margin-top: 1rem !important;
-  }
-
-  /* Copyright */
-  .footer-bottom {
-    text-align: center !important;
-    padding-top: 1.2rem !important;
-    font-size: 0.85rem !important;
-  }
-}
-
-/* Ensure footer title/description and links are centered and stacked cleanly on small devices */
-@media (max-width: 600px) {
-  .footer-title,
-  .footer-description,
-  .footer-columns {
-    text-align: center !important;
-  }
-
-  .footer-columns .footer-column {
-    margin-bottom: 1rem !important;
-  }
-
-  .footer-link {
-    display: inline-block !important;
-    margin: 0.35rem 0 !important;
-    width: auto !important;
-  }
-
-  .footer-social-links {
-    justify-content: center !important;
-    margin-top: 1rem !important;
-  }
-}
-
-/* Extra Small Mobile (max-width: 400px) */
-@media (max-width: 400px) {
-
-  .footer-container {
-    padding: 1.8rem 0.8rem !important;
-  }
-
-  .footer-column h4 {
-    font-size: 1rem !important;
-  }
-
-  .footer-links a {
-    font-size: 0.85rem !important;
-  }
-
-  /* Social icons slightly smaller */
-  .footer-social-icon {
-    width: 36px !important;
-    height: 36px !important;
-    font-size: 1rem !important;
-  }
-
-  .footer-bottom {
-    font-size: 0.8rem !important;
-  }
-}
-
-/* Ultra-small phones (max-width: 350px) */
-@media (max-width: 350px) {
-  .footer-column h4 {
-    font-size: 0.95rem !important;
-  }
-
-  .footer-links a {
-    font-size: 0.8rem !important;
-  }
-
-  .footer-social-icon {
-    width: 33px !important;
-    height: 33px !important;
-    font-size: 0.9rem !important;
-  }
+@media(max-width:760px){
+  .sf-top{flex-direction:column;align-items:flex-start}
+  .sf-cols{grid-template-columns:repeat(2,1fr)}
 }

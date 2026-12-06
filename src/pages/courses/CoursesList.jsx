@@ -28,58 +28,83 @@ const CoursesList = () => {
     fetchCourses();
   }, []);
 
-  if (loading) return <p style={{ textAlign: "center" }}>Loading courses...</p>;
+  if (loading)
+    return (
+      <div className="courses-page">
+        <p className="courses-state">Loading courses…</p>
+      </div>
+    );
+
+  // Same search filter as before (title only).
+  const filtered = courses.filter((c) =>
+    c.title.toLowerCase().includes(search.toLowerCase())
+  );
 
   return (
     <div className="courses-page">
 
-      {/* HERO */}
-      <div className="courses-hero">
+      {/* HERO + SEARCH + FILTER (one white panel, same look as the jobs page) */}
+      <section className="courses-hero">
         <h1>Risk Management Courses</h1>
         <p>Explore risk management programs designed for your career growth.</p>
-      </div>
 
-      {/* SEARCH + FILTER */}
-      <div className="courses-search-area">
-        <input
-          type="text"
-          placeholder="Search for courses..."
-          className="courses-search-box"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+        <div className="courses-search-area">
+          <div className="courses-search-wrap">
+            <svg className="courses-search-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              type="text"
+              placeholder="Search for courses..."
+              className="courses-search-box"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
 
-        <div className="courses-filter-pills">
-          <button
-            className={courseType === "all" ? "pill active" : "pill"}
-            onClick={() => setCourseType("all")}
-          >
-            All Courses
-          </button>
+          <div className="courses-filter-pills">
+            <button
+              className={courseType === "all" ? "pill active" : "pill"}
+              onClick={() => setCourseType("all")}
+            >
+              All Courses
+            </button>
 
-          <button
-            className={courseType === "video" ? "pill active" : "pill"}
-            onClick={() => setCourseType("video")}
-          >
-            Video Courses
-          </button>
+            <button
+              className={courseType === "video" ? "pill active" : "pill"}
+              onClick={() => setCourseType("video")}
+            >
+              Video Courses
+            </button>
 
-          <button
-            className={courseType === "live" ? "pill active" : "pill"}
-            onClick={() => setCourseType("live")}
-          >
-            Live Courses
-          </button>
+            <button
+              className={courseType === "live" ? "pill active" : "pill"}
+              onClick={() => setCourseType("live")}
+            >
+              Live Courses
+            </button>
+          </div>
         </div>
-      </div>
+
+        <div className="courses-count-row">
+          <p className="course-count">
+            Showing {filtered.length} of {courses.length} courses
+          </p>
+          {search && (
+            <button className="courses-clear" onClick={() => setSearch("")}>
+              Clear search
+            </button>
+          )}
+        </div>
+      </section>
 
       {/* CARDS GRID */}
-      <div className="courses-grid">
-        {courses
-          .filter((c) =>
-            c.title.toLowerCase().includes(search.toLowerCase())
-          )
-          .map((course) => {
+      {filtered.length === 0 ? (
+        <p className="courses-state">No courses match your search.</p>
+      ) : (
+        <div className="courses-grid">
+          {filtered.map((course) => {
             const slug = course.slug || slugify(course.title);
 
             return (
@@ -95,7 +120,8 @@ const CoursesList = () => {
               />
             );
           })}
-      </div>
+        </div>
+      )}
 
     </div>
   );

@@ -1,15 +1,17 @@
 import React, { useState, useEffect, useContext, useRef } from "react";
 import { Navbar, Nav, Container, NavDropdown } from "react-bootstrap";
 import { FaChevronDown } from "react-icons/fa";
-import { Link, useNavigate } from "react-router-dom";
-import newLogo from "../assets/TconnectsNewLogo.png";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import BrandLogo from "./BrandLogo";
 import "./Header.css";
 import { AuthContext } from "../context/AuthContext";
 
-const Header = ({ currentUser, onLogout }) => {
+const Header = ({ currentUser, onLogout, authChecking = false }) => {
   const [scrolled, setScrolled] = useState(false);
   const { user: contextUser } = useContext(AuthContext);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const isHome = pathname === "/";
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const menuRef = useRef(null);
@@ -50,11 +52,11 @@ const Header = ({ currentUser, onLogout }) => {
   return (
     <Navbar
       expand="lg"
-      className={`custom-navbar fixed-top ${scrolled ? "scrolled" : ""}`}
+      className={`custom-navbar fixed-top ${scrolled ? "scrolled" : ""} ${isHome ? "is-home" : ""}`}
     >
       <Container fluid className="px-3 px-md-4">
         <Navbar.Brand as={Link} to="/" onClick={closeMobileMenu}>
-          <img src={newLogo} className="main-logo" alt="VConnects Logo" />
+          <BrandLogo />
         </Navbar.Brand>
 
         <Navbar.Toggle
@@ -152,7 +154,14 @@ const Header = ({ currentUser, onLogout }) => {
                 Resume Building
               </NavDropdown.Item>
             </NavDropdown>
-        
+        <Nav.Link
+  as={Link}
+  to="/mentorship"
+  className="nav-link-custom"
+  onClick={closeMobileMenu}
+>
+  <span className="nav-text">Mentorship</span>
+</Nav.Link>
           <Nav.Link
               as={Link}
               to="/pricing"
@@ -215,7 +224,10 @@ const Header = ({ currentUser, onLogout }) => {
                 </div>
               </div>
             ) : (
-              <div className="auth-buttons">
+              <div
+                className="auth-buttons"
+                style={authChecking ? { visibility: "hidden" } : undefined}
+              >
                 <Link to="/register" onClick={closeMobileMenu}>
                   <button className="auth-btn register-btn">Register</button>
                 </Link>

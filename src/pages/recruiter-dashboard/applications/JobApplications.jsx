@@ -15,16 +15,6 @@ export default function JobApplications() {
     fetchJobs();
   }, []);
   useEffect(() => {
-  const params = new URLSearchParams(window.location.search);
-  const jobIdFromURL = params.get("job_id");
-
-  if (jobIdFromURL) {
-    setSelectedJob(jobIdFromURL);
-    fetchApplications(jobIdFromURL);
-  }
-}, []);
-
-  useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const jobIdFromURL = params.get("job_id");
     if (jobIdFromURL) {
@@ -91,14 +81,11 @@ export default function JobApplications() {
     }
   };
 
-  const getStatusStyle = (status) => {
+  const getStatusClass = (status) => {
     switch (status) {
-      case "shortlisted":
-        return { background: "#d1fae5", color: "#065f46", border: "1px solid #6ee7b7" };
-      case "rejected":
-        return { background: "#fee2e2", color: "#991b1b", border: "1px solid #fca5a5" };
-      default:
-        return { background: "#fef9c3", color: "#854d0e", border: "1px solid #fde047" };
+      case "shortlisted": return "rd-pill rd-pill-success";
+      case "rejected":    return "rd-pill rd-pill-danger";
+      default:            return "rd-pill rd-pill-warning";
     }
   };
 
@@ -148,7 +135,7 @@ export default function JobApplications() {
       </div>
 
       {error && (
-        <div style={{ color: "red", padding: "10px", marginBottom: "10px" }}>
+        <div className="rd-error">
           {error}
         </div>
       )}
@@ -166,15 +153,7 @@ export default function JobApplications() {
 
               <div className="rd-app-card-header">
                 <h3 className="rd-job-title">{app.full_name || "No Name"}</h3>
-                <span
-                  style={{
-                    ...getStatusStyle(app.status),
-                    padding: "4px 12px",
-                    borderRadius: "20px",
-                    fontSize: "0.78rem",
-                    fontWeight: "600",
-                  }}
-                >
+                <span className={getStatusClass(app.status)}>
                   {getStatusLabel(app.status)}
                 </span>
               </div>
@@ -206,31 +185,14 @@ export default function JobApplications() {
                 </a>
               )}
 
-              <div style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "10px",
-                marginTop: "14px",
-                paddingTop: "14px",
-                borderTop: "1px solid #e5e7eb",
-                flexWrap: "wrap",
-              }}>
-                <label style={{ fontSize: "13px", fontWeight: "600", color: "#374151" }}>
+              <div className="rd-update-row">
+                <label className="rd-update-label">
                   Update Status:
                 </label>
                 <select
                   value={app.selectedStatus}
                   onChange={(e) => handleStatusChange(app.id, e.target.value)}
-                  style={{
-                    padding: "7px 12px",
-                    borderRadius: "8px",
-                    border: "1px solid #d1d5db",
-                    fontSize: "13px",
-                    cursor: "pointer",
-                    background: "#f9fafb",
-                    color: "#111827",
-                    outline: "none",
-                  }}
+                  className="rd-update-select"
                 >
                   <option value="applied">Applied</option>
                   <option value="shortlisted">Shortlisted</option>
@@ -240,17 +202,7 @@ export default function JobApplications() {
                 <button
                   onClick={() => handleUpdateStatus(app.id)}
                   disabled={updatingId === app.id}
-                  style={{
-                    padding: "7px 18px",
-                    borderRadius: "8px",
-                    border: "none",
-                    background: updatingId === app.id ? "#9ca3af" : "linear-gradient(135deg,#0f7173,#1bb2b0)",
-                    color: "white",
-                    fontSize: "13px",
-                    fontWeight: "600",
-                    cursor: updatingId === app.id ? "not-allowed" : "pointer",
-                    transition: "all 0.2s ease",
-                  }}
+                  className="rd-update-btn"
                 >
                   {updatingId === app.id ? "Saving..." : "Update Status"}
                 </button>

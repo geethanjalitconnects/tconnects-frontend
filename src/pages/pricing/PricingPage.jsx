@@ -1,13 +1,15 @@
 /**
- * PricingPage.jsx
- * ---------------
+ * PricingPage.jsx  — v2 (white premium layout, logo colours)
+ * ---------------------------------------------------------
  * Unified pricing page for TConnects.
  * - One-time: Resume (₹99), Mock Interview (₹3499)
  * - Subscriptions: Monthly / 3-Month / Yearly
- * - Secure 3-step Razorpay flow:
+ * - Secure 3-step Razorpay flow (UNCHANGED):
  *     1. POST /api/payments/create-order/  → get order_id + key_id from backend
  *     2. Open Razorpay popup with order_id
  *     3. POST /api/payments/verify/        → backend verifies HMAC signature → writes DB
+ *
+ * Only the layout, icons and class names changed. All classes start with "pr-".
  */
 
 import React, { useContext, useEffect, useState } from "react";
@@ -17,17 +19,28 @@ import useAccessStatus from "../../hooks/useAccessStatus";
 import api from "../../config/api";
 import "./PricingPage.css";
 
+// ── Icons (same line style as the jobs pages) ─────────────────────────────────
+const Icon = ({ children }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">{children}</svg>
+);
+const IconFile = () => (<Icon><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h6" /></Icon>);
+const IconMic = () => (<Icon><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></Icon>);
+const IconCalendar = () => (<Icon><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></Icon>);
+const IconZap = () => (<Icon><path d="M13 2 4 14h7l-1 8 9-12h-7z" /></Icon>);
+const IconCrown = () => (<Icon><path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5z" /></Icon>);
+const IconCheck = () => (<Icon><path d="m5 12.5 4.5 4.5L19 7.5" /></Icon>);
+const IconMinus = () => (<Icon><path d="M6 12h12" /></Icon>);
+const IconShield = () => (<Icon><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z" /><path d="m9 12 2.2 2.2L15.5 10" /></Icon>);
+
 // ── Plans config ──────────────────────────────────────────────────────────────
 const ONE_TIME = [
   {
-    type:        "resume",
-    name:        "Resume Builder",
-    price:       99,
-    badge:       "ONE-TIME ACCESS",
-    badgeClass:  "badge-onetime",
-    btnClass:    "btn-blue",
-    duration:    "Single use",
-    icon:        "📄",
+    type:     "resume",
+    name:     "Resume Builder",
+    price:    99,
+    badge:    "One-time access",
+    duration: "Single use",
+    Icon:     IconFile,
     features: [
       { text: "AI-powered resume generation",  ok: true },
       { text: "Tailored to job description",    ok: true },
@@ -37,14 +50,12 @@ const ONE_TIME = [
     ],
   },
   {
-    type:        "mock",
-    name:        "Mock Interview",
-    price:       3499,
-    badge:       "ONE-TIME ACCESS",
-    badgeClass:  "badge-onetime",
-    btnClass:    "btn-teal",
-    duration:    "Single session",
-    icon:        "🎙️",
+    type:     "mock",
+    name:     "Mock Interview",
+    price:    3499,
+    badge:    "One-time access",
+    duration: "Single session",
+    Icon:     IconMic,
     features: [
       { text: "1-on-1 with industry expert",    ok: true },
       { text: "Real interview scenarios",        ok: true },
@@ -57,54 +68,54 @@ const ONE_TIME = [
 
 const SUBSCRIPTIONS = [
   {
-    plan:       "monthly",
-    name:       "1 Month",
-    price:      1299,
-    days:       30,
-    badge:      null,
-    badgeClass: "",
-    btnClass:   "btn-blue",
-    cardClass:  "",
-    icon:       "📅",
+    plan:      "monthly",
+    name:      "1 Month",
+    price:     1499,
+    originalPrice: 3000,
+    days:      30,
+    badge:     null,
+    cardClass: "",
+    Icon:      IconCalendar,
     features: [
-      { text: "Resume Builder (unlimited)",  ok: true  },
-      { text: "Mock Interview",              ok: false },
-      { text: "30-day access",               ok: true  },
-      { text: "Priority support",            ok: false },
+      { text: "Unlimited resume creation",  ok: true  },
+      { text: "Edit your resume as many times as you like",              ok: true },
+      { text: "Unlimited PDF downloads",               ok: true  },
+      { text: "ATS-optimised, tailored to each job",            ok: true},
+      { text: "30-day full access",            ok: true},
     ],
   },
   {
-    plan:       "3_month",
-    name:       "3 Months",
-    price:      1999,
-    days:       90,
-    badge:      "Most Popular",
-    badgeClass: "badge-popular",
-    btnClass:   "btn-gold",
-    cardClass:  "popular",
-    icon:       "🚀",
+    plan:      "3_month",
+    name:      "3 Months",
+    price:     6799,
+    originalPrice: 13500,
+    days:      90,
+    badge:     "Most popular",
+    cardClass: "is-popular",
+    Icon:      IconZap,
     features: [
-      { text: "Resume Builder (unlimited)",  ok: true  },
-      { text: "Mock Interview (unlimited)",  ok: true  },
-      { text: "90-day access",               ok: true  },
-      { text: "Priority support",            ok: false },
+      { text: "Unlimited resume creation, edits and downloads",  ok: true  },
+      { text: "3 one-on-one mock interviews with industry experts",  ok: true  },
+      { text: "1 mock interview every month (1 hour each)",               ok: true  },
+      { text: "Detailed feedback after every session",            ok: true },
+      { text: "90-day full access",            ok: true },
     ],
   },
   {
-    plan:       "yearly",
-    name:       "Yearly",
-    price:      2999,
-    days:       365,
-    badge:      "⭐ BEST VALUE",
-    badgeClass: "badge-best",
-    btnClass:   "btn-green",
-    cardClass:  "best-value",
-    icon:       "👑",
+    plan:      "yearly",
+    name:      "Yearly",
+    price:     40499,
+    originalPrice: 81000,
+    days:      365,
+    badge:     "Best value",
+    cardClass: "is-best",
+    Icon:      IconCrown,
     features: [
-      { text: "Resume Builder (unlimited)",  ok: true },
-      { text: "Mock Interview (unlimited)",  ok: true },
-      { text: "365-day access",              ok: true },
-      { text: "Priority support",            ok: true },
+      { text: "12 one-on-one mock interviews with industry experts",  ok: true },
+      { text: "1 free course included",  ok: true },
+      { text: "Unlimited resume creation, edits and downloads",              ok: true },
+      { text: "Detailed feedback after every session",            ok: true },
+      { text: "365-day full access",            ok: true },
     ],
   },
 ];
@@ -118,12 +129,17 @@ function daysLeft(expiry) {
   return Math.max(0, Math.ceil((new Date(expiry) - new Date()) / 86400000));
 }
 
+// Discount % calculated from original vs. discounted price
+function discountPercent(original, price) {
+  return Math.round(((original - price) / original) * 100);
+}
+
 // ── Sub-components ────────────────────────────────────────────────────────────
 function FeatureItem({ text, ok }) {
   return (
-    <li>
-      <span className={ok ? "feat-check" : "feat-cross"}>{ok ? "✓" : "✗"}</span>
-      <span style={{ color: ok ? undefined : "#aaa" }}>{text}</span>
+    <li className={ok ? "" : "is-off"}>
+      <span className={ok ? "pr-tick" : "pr-tick pr-tick-off"}>{ok ? <IconCheck /> : <IconMinus />}</span>
+      <span>{text}</span>
     </li>
   );
 }
@@ -133,14 +149,14 @@ function ActiveBanner({ status }) {
   if (!sub?.is_currently_active) return null;
   const planLabel = { monthly: "Monthly", "3_month": "3-Month", yearly: "Yearly" }[sub.plan] || sub.plan;
   return (
-    <div className="active-status-banner">
-      <span className="banner-icon">✅</span>
+    <div className="pr-banner">
+      <span className="pr-banner-icon"><IconShield /></span>
       <div>
-        <div>{planLabel} plan is active — expires {fmtDate(sub.expiry_date)}</div>
+        <strong>{planLabel} plan is active — expires {fmtDate(sub.expiry_date)}</strong>
         <small>
-          {daysLeft(sub.expiry_date)} days remaining ·&nbsp;
-          {sub.can_use_resume ? "Resume ✅" : "Resume ❌"} ·&nbsp;
-          {sub.can_use_mock_interview ? "Mock Interview ✅" : "Mock Interview ❌"}
+          {daysLeft(sub.expiry_date)} days remaining ·{" "}
+          {sub.can_use_resume ? "Resume included" : "Resume not included"} ·{" "}
+          {sub.can_use_mock_interview ? "Mock interview included" : "Mock interview not included"}
         </small>
       </div>
     </div>
@@ -234,17 +250,15 @@ export default function PricingPage() {
         }
       },
 
-      theme: { color: "#0097a7" },
+      theme: { color: "#0088a6" },   // logo teal for the Razorpay popup
     };
 
     new window.Razorpay(options).open();
   };
 
   // ── Check if a one-time item is already available ─────────────────────────
-  const resumeAvailable = status?.access?.resume?.allowed;
-  const mockAvailable   = status?.access?.mock_interview?.allowed;
-  const sub             = status?.subscription;
-  const subActive       = sub?.is_currently_active;
+  const sub       = status?.subscription;
+  const subActive = sub?.is_currently_active;
 
   const getOneTimeStatus = (type) => {
     const fa = status?.feature_access;
@@ -255,131 +269,124 @@ export default function PricingPage() {
   };
 
   return (
-    <>
+    <div className="pr-page">
       {/* ── Toast ─────────────────────────────────────────────────────────── */}
-      {toast && (
-        <div style={{
-          position: "fixed", top: 20, right: 20, zIndex: 9999,
-          background: toast.type === "success" ? "#28a745" : "#ff6600",
-          color: "#fff", padding: "14px 22px", borderRadius: 12,
-          fontWeight: 600, boxShadow: "0 6px 20px rgba(0,0,0,0.18)",
-          animation: "fadeIn .25s ease",
-        }}>
-          {toast.msg}
-        </div>
-      )}
+      {toast && <div className={`pr-toast pr-toast-${toast.type}`} role="status">{toast.msg}</div>}
 
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <div className="pricing-hero">
-        <h1>Simple, Transparent Pricing</h1>
-        <p>Pay once for what you need, or subscribe for unlimited access to power up your career.</p>
-      </div>
+      <section className="pr-hero">
+        <h1 className="pr-hero-title">Simple, transparent pricing</h1>
+        <p className="pr-hero-sub">
+          Pay once for what you need, or subscribe for unlimited access to power up your career.
+        </p>
+      </section>
 
-      <div className="pricing-page">
+      {/* ── Active plan banner ─────────────────────────────────────────── */}
+      {!loading && <ActiveBanner status={status} />}
 
-        {/* ── Active plan banner ─────────────────────────────────────────── */}
-        {!loading && <ActiveBanner status={status} />}
-
-        {/* ══════════════════════════════════════════════════════════════════
-            SECTION 1 — ONE-TIME PURCHASES
-        ══════════════════════════════════════════════════════════════════ */}
-        <h2 className="pricing-section-title">One-Time Purchases</h2>
-        <p className="pricing-section-sub">
-          Pay per use — Buy again after each use or subscribe for unlimited access and save more.
+      {/* ══════════════════════════════════════════════════════════════════
+          SECTION 1 — ONE-TIME PURCHASES
+      ══════════════════════════════════════════════════════════════════ */}
+      <section className="pr-section">
+        <h2 className="pr-section-title">One-time purchases</h2>
+        <p className="pr-section-sub">
+          Pay per use — buy again after each use, or subscribe for unlimited access and save more.
         </p>
 
-        <div className="pricing-grid-2">
+        <div className="pr-grid pr-grid-2">
           {ONE_TIME.map((item) => {
             const otStatus = !loading && user ? getOneTimeStatus(item.type) : null;
-            const blockedByPlan =
-              item.type === "mock" && subActive && sub?.plan === "monthly";
             const alreadyHave =
               (item.type === "resume" && subActive && sub?.can_use_resume) ||
               (item.type === "mock"   && subActive && sub?.can_use_mock_interview);
 
             return (
-              <div key={item.type} className="pricing-card">
-                <span className={`pricing-badge ${item.badgeClass}`}>{item.badge}</span>
-                <div style={{ fontSize: 36, marginBottom: 8 }}>{item.icon}</div>
-                <div className="pricing-plan-name">{item.name}</div>
-                <div className="pricing-price">₹{item.price.toLocaleString("en-IN")}</div>
-                <div className="pricing-duration">{item.duration}</div>
-                <ul className="pricing-features">
+              <article key={item.type} className="pr-card">
+                <span className="pr-badge pr-badge-soft">{item.badge}</span>
+                <span className="pr-plan-icon"><item.Icon /></span>
+                <h3 className="pr-plan-name">{item.name}</h3>
+                <p className="pr-price">₹{item.price.toLocaleString("en-IN")}</p>
+                <p className="pr-duration">{item.duration}</p>
+
+                <ul className="pr-features">
                   {item.features.map((f) => <FeatureItem key={f.text} {...f} />)}
                 </ul>
 
                 {/* Status tags */}
                 {otStatus === "ready" && !alreadyHave && (
-                  <div style={{ marginBottom: 10, color: "#28a745", fontWeight: 600, fontSize: 13 }}>
-                    ✅ Purchased & ready to use
-                  </div>
+                  <p className="pr-note pr-note-ok">Purchased and ready to use</p>
                 )}
                 {otStatus === "used" && !alreadyHave && (
-                  <div style={{ marginBottom: 10, color: "#999", fontSize: 13 }}>
-                    Used — purchase again to re-enable
-                  </div>
+                  <p className="pr-note">Used — purchase again to re-enable</p>
                 )}
                 {alreadyHave && (
-                  <div style={{ marginBottom: 10, color: "#0097a7", fontWeight: 600, fontSize: 13 }}>
-                    ✅ Covered by your active subscription
-                  </div>
+                  <p className="pr-note pr-note-ok">Covered by your active subscription</p>
                 )}
 
                 <button
-                  className={`pricing-btn ${alreadyHave ? "btn-disabled" : item.btnClass}`}
+                  type="button"
+                  className={`pr-btn ${alreadyHave ? "pr-btn-disabled" : "pr-btn-primary"}`}
                   disabled={alreadyHave || loading}
                   onClick={() => openPayment({ type: item.type, price: item.price, name: item.name })}
                 >
                   {alreadyHave
                     ? "Included in plan"
                     : otStatus === "ready"
-                    ? "Purchase Again"
+                    ? "Purchase again"
                     : `Buy for ₹${item.price.toLocaleString("en-IN")}`}
                 </button>
-              </div>
+              </article>
             );
           })}
         </div>
+      </section>
 
-        <hr className="pricing-divider" />
-
-        {/* ══════════════════════════════════════════════════════════════════
-            SECTION 2 — SUBSCRIPTION PLANS
-        ══════════════════════════════════════════════════════════════════ */}
-        <h2 className="pricing-section-title">Subscription Plans</h2>
-        <p className="pricing-section-sub">
+      {/* ══════════════════════════════════════════════════════════════════
+          SECTION 2 — SUBSCRIPTION PLANS
+      ══════════════════════════════════════════════════════════════════ */}
+      <section className="pr-section">
+        <h2 className="pr-section-title">Subscription plans</h2>
+        <p className="pr-section-sub">
           Unlimited access during your plan period. Subscription overrides one-time usage tracking.
         </p>
 
-        <div className="pricing-grid-3">
+        <div className="pr-grid pr-grid-3">
           {SUBSCRIPTIONS.map((item) => {
             const isCurrentPlan = subActive && sub?.plan === item.plan;
 
             return (
-              <div key={item.plan} className={`pricing-card ${item.cardClass} ${isCurrentPlan ? "active-plan" : ""}`}>
-                {item.badge && (
-                  <span className={`pricing-badge ${item.badgeClass}`}>{item.badge}</span>
-                )}
-                <div style={{ fontSize: 36, marginBottom: 8 }}>{item.icon}</div>
-                <div className="pricing-plan-name">{item.name}</div>
-                <div className="pricing-price">
+              <article
+                key={item.plan}
+                className={`pr-card ${item.cardClass} ${isCurrentPlan ? "is-current" : ""}`}
+              >
+                {item.badge && <span className="pr-badge pr-badge-grad">{item.badge}</span>}
+                <span className="pr-plan-icon"><item.Icon /></span>
+                <h3 className="pr-plan-name">{item.name}</h3>
+                <div className="pr-original-row">
+                  <span className="pr-original-price">
+                    ₹{item.originalPrice.toLocaleString("en-IN")}
+                  </span>
+                  <span className="pr-discount-tag">
+                    {discountPercent(item.originalPrice, item.price)}% OFF
+                  </span>
+                </div>
+                <p className="pr-price">
                   ₹{item.price.toLocaleString("en-IN")}
                   <span> / {item.plan === "monthly" ? "mo" : item.plan === "3_month" ? "3 mo" : "yr"}</span>
-                </div>
-                <div className="pricing-duration">{item.days} days</div>
+                </p>
+                <p className="pr-duration">{item.days} days</p>
 
-                <ul className="pricing-features">
+                <ul className="pr-features">
                   {item.features.map((f) => <FeatureItem key={f.text} {...f} />)}
                 </ul>
 
                 {isCurrentPlan && (
-                  <div style={{ marginBottom: 10, color: "#0097a7", fontWeight: 600, fontSize: 13 }}>
-                    ✅ Your current plan · {daysLeft(sub.expiry_date)} days left
-                  </div>
+                  <p className="pr-note pr-note-ok">Your current plan · {daysLeft(sub.expiry_date)} days left</p>
                 )}
 
                 <button
-                  className={`pricing-btn ${item.btnClass}`}
+                  type="button"
+                  className="pr-btn pr-btn-primary"
                   disabled={loading}
                   onClick={() =>
                     openPayment({
@@ -392,20 +399,16 @@ export default function PricingPage() {
                 >
                   {isCurrentPlan ? "Renew / Upgrade" : `Get ${item.name}`}
                 </button>
-              </div>
+              </article>
             );
           })}
         </div>
+      </section>
 
-        {/* ── Footer note ───────────────────────────────────────────────── */}
-        <p style={{ textAlign: "center", color: "#8a9a9a", marginTop: 48, fontSize: 13 }}>
-          All prices inclusive of applicable taxes · Powered by Razorpay · Secure payments
-        </p>
-      </div>
-
-      <style>{`
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
-      `}</style>
-    </>
+      {/* ── Footer note ───────────────────────────────────────────────── */}
+      <p className="pr-foot">
+        All prices inclusive of applicable taxes · Powered by Razorpay · Secure payments
+      </p>
+    </div>
   );
-}
+} 

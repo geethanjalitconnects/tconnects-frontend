@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { toast } from "react-hot-toast";
 import api from "../../../config/api";
 import "../RecruiterDashboard.css";
+import { toTitleCase, cleanText, cleanLine, toList, formatByRule } from "../utils/formatText";
 
 export default function PostJob() {
   const [saving, setSaving] = useState(false);
@@ -25,6 +26,23 @@ export default function PostJob() {
 
   const handleChange = (e) =>
     setForm({ ...form, [e.target.name]: e.target.value });
+
+  // Clean up pasted / typed content as soon as the recruiter leaves a field
+  const RULES = {
+    title: "title",
+    location: "title",
+    salary: "line",
+    experience: "line",
+    description: "text",
+    responsibilities: "list",
+    skills: "titlelist",
+    education: "titlelist",
+  };
+  const handleBlur = (e) => {
+    const { name, value } = e.target;
+    const rule = RULES[name];
+    if (rule) setForm((prev) => ({ ...prev, [name]: formatByRule(rule, value) }));
+  };
 
   const handleSubmit = async () => {
     // ✅ Validate scheduling fields before submission
@@ -51,25 +69,16 @@ export default function PostJob() {
       }
 
       const payload = {
-        title: form.title,
+        title: toTitleCase(form.title),
         category: form.category,
-        location: form.location,
+        location: toTitleCase(form.location),
         employment_type: form.job_type,
-        salary_range: form.salary,
-        experience_range: form.experience,
-        full_description: form.description,
-        responsibilities: form.responsibilities
-          .split(",")
-          .map((s) => s.trim())
-          .filter((s) => s),
-        skills: form.skills
-          .split(",")
-          .map((s) => s.trim())
-          .filter((s) => s),
-        eligible_degrees: form.education
-          .split(",")
-          .map((s) => s.trim())
-          .filter((s) => s),
+        salary_range: cleanLine(form.salary),
+        experience_range: cleanLine(form.experience),
+        full_description: cleanText(form.description),
+        responsibilities: toList(form.responsibilities),
+        skills: toList(form.skills, { title: true }),
+        eligible_degrees: toList(form.education, { title: true }),
         application_deadline: form.deadline || null,
         scheduled_at,   // ✅ null = post immediately, ISO string = schedule
       };
@@ -111,7 +120,7 @@ export default function PostJob() {
               className="rd-input"
               name="title"
               value={form.title}
-              onChange={handleChange}
+              onChange={handleChange} onBlur={handleBlur}
               placeholder="e.g., Risk Analyst"
             />
           </div>
@@ -150,7 +159,7 @@ export default function PostJob() {
               className="rd-input"
               name="location"
               value={form.location}
-              onChange={handleChange}
+              onChange={handleChange} onBlur={handleBlur}
               placeholder="Chennai, India"
             />
           </div>
@@ -178,7 +187,7 @@ export default function PostJob() {
               className="rd-input"
               name="salary"
               value={form.salary}
-              onChange={handleChange}
+              onChange={handleChange} onBlur={handleBlur}
               placeholder="₹6–10 LPA"
             />
           </div>
@@ -190,7 +199,7 @@ export default function PostJob() {
               className="rd-input"
               name="experience"
               value={form.experience}
-              onChange={handleChange}
+              onChange={handleChange} onBlur={handleBlur}
               placeholder="2–4 Years"
             />
           </div>
@@ -201,7 +210,7 @@ export default function PostJob() {
               className="rd-textarea"
               name="description"
               value={form.description}
-              onChange={handleChange}
+              onChange={handleChange} onBlur={handleBlur}
               placeholder="Describe the job role and expectations..."
             ></textarea>
           </div>
@@ -212,8 +221,8 @@ export default function PostJob() {
               className="rd-textarea"
               name="responsibilities"
               value={form.responsibilities}
-              onChange={handleChange}
-              placeholder="List key responsibilities... (comma separated)"
+              onChange={handleChange} onBlur={handleBlur}
+              placeholder="Paste or type key responsibilities — one point per line"
             ></textarea>
           </div>
 
@@ -224,7 +233,7 @@ export default function PostJob() {
               className="rd-input"
               name="skills"
               value={form.skills}
-              onChange={handleChange}
+              onChange={handleChange} onBlur={handleBlur}
               placeholder="SQL, Python, Risk Modeling, Excel…"
             />
           </div>
@@ -236,7 +245,7 @@ export default function PostJob() {
               className="rd-input"
               name="education"
               value={form.education}
-              onChange={handleChange}
+              onChange={handleChange} onBlur={handleBlur}
               placeholder="MBA, B.Tech, B.Com or relevant degree"
             />
           </div>

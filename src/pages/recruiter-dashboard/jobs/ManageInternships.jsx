@@ -3,6 +3,8 @@ import React, { useEffect, useState } from "react";
 import api from "../../../config/api";
 import { toast } from "react-hot-toast";
 import "../RecruiterDashboard.css";
+import { toTitleCase } from "../utils/formatText";
+import { confirmDialog } from "../../../components/ConfirmDialog";
 
 export default function ManageInternships() {
   const [internships, setInternships] = useState([]);
@@ -26,7 +28,7 @@ export default function ManageInternships() {
 
   // Delete Internship
   const deleteInternship = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this internship?")) return;
+    if (!(await confirmDialog({ title: "Delete this internship?", message: "The internship and its applications will be removed. This can't be undone.", confirmText: "Delete internship", danger: true }))) return;
 
     try {
       await api.delete(`/api/internships/${id}/delete/`);
@@ -54,11 +56,11 @@ export default function ManageInternships() {
 
               {/* LEFT SECTION */}
               <div className="rd-job-card-left">
-                <h3 className="rd-job-title">{internship.title}</h3>
+                <h3 className="rd-job-title">{toTitleCase(internship.title)}</h3>
 
                 <p className="rd-job-meta">
-                  <span>Category:</span> {internship.category || "N/A"} &nbsp; | &nbsp;
-                  <span>Location:</span> {internship.location || "N/A"} &nbsp; | &nbsp;
+                  <span>Category:</span> {toTitleCase(internship.category) || "N/A"} &nbsp; | &nbsp;
+                  <span>Location:</span> {toTitleCase(internship.location) || "N/A"} &nbsp; | &nbsp;
                   <span>Mode:</span> {internship.internship_type || "N/A"} &nbsp; | &nbsp;
                   <span>Duration:</span> {internship.duration || "N/A"} &nbsp; | &nbsp;
                   <span>Stipend:</span> {internship.stipend || "N/A"}
