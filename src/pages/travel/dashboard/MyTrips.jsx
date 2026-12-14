@@ -101,7 +101,7 @@ function TripForm({ options, profile, onCreated, onCancel }) {
         </div>
         {err("skills")}
       </div>
-      <p style={{ margin: "6px 0 0", fontWeight: 700, fontSize: ".82rem", letterSpacing: ".04em", textTransform: "uppercase", color: "var(--mentor-teal-dark, #0A7FA3)" }}><i className="bi bi-patch-check" /> RFT traveler declaration</p>
+      <p style={{ margin: "6px 0 0", fontWeight: 700, fontSize: ".82rem", letterSpacing: ".04em", textTransform: "uppercase", color: "var(--mentor-teal-dark, #0A7FA3)" }}><i className="bi bi-patch-check" /> RFT Risk Professional declaration</p>
       <label className="ft-check">
         <input type="checkbox" checked={f.no_conflict_declared} onChange={(e) => set("no_conflict_declared", e.target.checked)} />
         <span>I confirm that my profile details, professional skills, experience, and availability are accurate and genuine.</span>
@@ -163,8 +163,8 @@ export default function MyTrips({ options, profile, onBecome, onRequests }) {
       <div className="mb-empty">
         <i className="bi bi-patch-question" />
         <h3>{profile?.status === "pending" ? "Your verification is in progress" : "Get verified to post trips"}</h3>
-        <p>Only verified travelers can post trips and receive work requests.</p>
-        {profile?.status !== "pending" && <button className="mb-btn primary" onClick={onBecome}>Become a traveler</button>}
+        <p>Only verified Risk Professionals can post trips and receive work requests.</p>
+        {profile?.status !== "pending" && <button className="mb-btn primary" onClick={onBecome}>Become a Risk Professional</button>}
       </div>
     );
   }

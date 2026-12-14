@@ -10,7 +10,7 @@ import { inr, shortRange, todayYmd } from "../ftUtils";
 const BLANK = { city: "", date_from: "", date_to: "", skill: "", max_rate: "", sort: "" };
 
 function Stars({ value, count }) {
-  if (!count) return <span className="mb-muted" style={{ fontSize: ".76rem" }}>New traveler</span>;
+  if (!count) return <span className="mb-muted" style={{ fontSize: ".76rem" }}>New Risk Professional</span>;
   return <span className="ft-stars"><i className="bi bi-star-fill" /> {Number(value).toFixed(1)} <span className="mb-muted">({count})</span></span>;
 }
 
@@ -33,7 +33,7 @@ function ClientDetails({ onDone }) {
   };
   return (
     <form className="ft-form" onSubmit={save} noValidate>
-      <p className="mb-muted" style={{ margin: 0 }}>One-time step: tell travelers who the work is for.</p>
+      <p className="mb-muted" style={{ margin: 0 }}>One-time step: tell Risk Professionals who the work is for.</p>
       <div className="mb-seg" role="radiogroup">
         {[["company", "A company"], ["individual", "Myself (individual)"]].map(([v, l]) => (
           <button type="button" key={v} role="radio" aria-checked={f.client_type === v}
@@ -78,7 +78,7 @@ function RequestModal({ trip, onClose, onSent }) {
     if (f.title.trim().length < 5) e.title = "Give the work a short title (5+ characters).";
     if (f.description.trim().length < 30) e.description = "Describe the work in at least 30 characters: what, where, what you need back.";
     if (!Number.isInteger(hours) || hours < 1 || hours > trip.hours_available) e.expected_hours = `Between 1 and ${trip.hours_available} hours.`;
-    if (!f.deadline || f.deadline < minDeadline) e.deadline = "Deadline can't be before the traveler arrives.";
+    if (!f.deadline || f.deadline < minDeadline) e.deadline = "Deadline can't be before the Risk Professional arrives.";
     if (!f.details_declared || !f.payment_declared) e.declaration = "Please tick both RFT declarations.";
     setErrors(e);
     if (Object.keys(e).length) return;
@@ -86,7 +86,7 @@ function RequestModal({ trip, onClose, onSent }) {
     try {
       const res = await travelApi.sendRequest({ trip_id: trip.id, title: f.title.trim(), description: f.description.trim(), expected_hours: hours, deadline: f.deadline,
         details_declared: f.details_declared, payment_declared: f.payment_declared });
-      toast.success("Request sent. You'll be notified when the traveler replies.");
+      toast.success("Request sent. You'll be notified when the Risk Professional replies.");
       onSent(res.id);
     } catch (err) {
       toast.error(apiError(err));
@@ -126,7 +126,7 @@ function RequestModal({ trip, onClose, onSent }) {
             </div>
             <div className="ft-money mb-panel" style={{ margin: 0 }}>
               <span>{hours || 0} h × {inr(trip.hourly_rate)}</span><b>{inr(hours * trip.hourly_rate)}</b>
-              <span className="mb-muted" style={{ gridColumn: "1 / -1" }}>Estimate. The traveler may propose different terms. You pay only after both agree and sign the NDA; VConnects holds the money safely until you approve the work.</span>
+              <span className="mb-muted" style={{ gridColumn: "1 / -1" }}>Estimate. The Risk Professional may propose different terms. You pay only after both agree and sign the NDA; VConnects holds the money safely until you approve the work.</span>
             </div>
             <p style={{ margin: "6px 0 0", fontWeight: 700, fontSize: ".82rem", letterSpacing: ".04em", textTransform: "uppercase", color: "var(--mentor-teal-dark, #0A7FA3)" }}><i className="bi bi-patch-check" /> RFT client declaration</p>
             <label className="ft-check">
@@ -135,7 +135,7 @@ function RequestModal({ trip, onClose, onSent }) {
             </label>
             <label className="ft-check">
               <input type="checkbox" checked={f.payment_declared} onChange={(e) => set("payment_declared", e.target.checked) || setErrors((x) => ({ ...x, declaration: undefined }))} />
-              <span>I agree to make the agreed payment and provide the necessary information and cooperation to help the traveler complete the assigned work.</span>
+              <span>I agree to make the agreed payment and provide the necessary information and cooperation to help the Risk Professional complete the assigned work.</span>
             </label>
             {err("declaration")}
             <div className="mb-actions" style={{ justifyContent: "flex-end" }}>
@@ -191,7 +191,7 @@ export default function FindTraveler({ options, onRequested, onSendRequest }) {
 
       {list.error && <div className="mb-alert error"><i className="bi bi-exclamation-circle" /> {list.error}</div>}
       {!list.loading && !list.rows.length && !list.error && (
-        <div className="mb-empty"><i className="bi bi-geo-alt" /><h3>No travelers match yet</h3><p>Try another city or wider dates. New trips are posted every week.</p></div>
+        <div className="mb-empty"><i className="bi bi-geo-alt" /><h3>No Risk Professionals match yet</h3><p>Try another city or wider dates. New trips are posted every week.</p></div>
       )}
 
       <div className="mb-list">

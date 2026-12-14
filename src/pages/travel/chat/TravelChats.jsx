@@ -9,7 +9,7 @@ import ChatThread from "./ChatThread";
 import BookingProgress from "./BookingProgress";
 
 const LIST_POLL_MS = 15000;
-const FILTERS = [["", "All"], ["client", "As client"], ["traveler", "As traveler"]];
+const FILTERS = [["", "All"], ["client", "As client"], ["traveler", "As Risk Professional"]];
 
 const when = (iso) => {
   const d = new Date(iso);
@@ -83,7 +83,7 @@ export default function TravelChats({ onOpenBooking }) {
                   </span>
                 </span>
                 <span className="ft-inbox-side">
-                  <span className={`ft-role ${c.role}`} title="Your role in this booking">{c.role === "client" ? "As client" : "As traveler"}</span>
+                  <span className={`ft-role ${c.role}`} title="Your role in this booking">{c.role === "client" ? "As client" : "As Risk Professional"}</span>
                   {c.unread > 0 && <span className="ft-unread" aria-label={`${c.unread} unread`}>{c.unread > 99 ? "99+" : c.unread}</span>}
                 </span>
               </button>
@@ -97,7 +97,7 @@ export default function TravelChats({ onOpenBooking }) {
           <div className="ft-inbox-empty big">
             <i className="bi bi-chat-dots" />
             <b>Select a conversation</b>
-            <span>Clients and travelers chat here about the work, dates and terms.</span>
+            <span>Clients and Risk Professionals chat here about the work, dates and terms.</span>
           </div>
         ) : (
           <>

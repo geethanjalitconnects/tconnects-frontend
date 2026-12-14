@@ -3,6 +3,7 @@ import api from "../../../config/api";
 import toast from "react-hot-toast";
 import "./Freelancer.css";
 import { useNavigate } from "react-router-dom";
+import { apiMessage } from "./freelancerRules";
 
 export default function FreelancerEducation() {
   const [list, setList] = useState([]);
@@ -14,6 +15,12 @@ export default function FreelancerEducation() {
   });
 
   const [loading, setLoading] = useState(true);
+  const [errors, setErrors] = useState({});
+  const thisYear = new Date().getFullYear();
+  const setField = (k, v) => {
+    setEntry((e) => ({ ...e, [k]: v }));
+    setErrors((e) => ({ ...e, [k]: undefined }));
+  };
   const navigate = useNavigate();
 
   // =====================================
@@ -39,19 +46,33 @@ export default function FreelancerEducation() {
   // 2️⃣ Add new education
   // =====================================
   const handleAdd = async (e) => {
-    e.preventDefault();
+    e?.preventDefault();
 
-    if (!entry.degree || !entry.institution) {
-      toast.error("Degree and Institution are required.");
-      return;
+    // Every field is required.
+    const errs = {};
+    const start = Number(entry.start_year), end = Number(entry.end_year);
+    if (!entry.degree.trim()) errs.degree = "Enter your degree.";
+    if (!entry.institution.trim()) errs.institution = "Enter your institution.";
+    if (!/^\d{4}$/.test(entry.start_year) || start < 1950 || start > thisYear) errs.start_year = `Enter a start year between 1950 and ${thisYear}.`;
+    if (!/^\d{4}$/.test(entry.end_year) || end < 1950 || end > thisYear + 6) errs.end_year = `Enter an end year between 1950 and ${thisYear + 6}.`;
+    else if (!errs.start_year && end < start) errs.end_year = "The end year can't be before the start year.";
+    setErrors(errs);
+    if (Object.keys(errs).length) {
+      toast.error(Object.values(errs)[0]);
+      return false;
     }
 
+    let added = false;
     try {
-      const res = await api.post("/api/profiles/freelancer/education/", entry);
+      const res = await api.post("/api/profiles/freelancer/education/", {
+        ...entry, degree: entry.degree.trim(), institution: entry.institution.trim(),
+        start_year: Number(entry.start_year), end_year: Number(entry.end_year),
+      });
 
       setList((prev) => [...prev, res.data]);
 
       toast.success("Education added successfully!");
+      added = true;
 
       setEntry({
         degree: "",
@@ -61,8 +82,9 @@ export default function FreelancerEducation() {
       });
     } catch (error) {
       console.error(error);
-      toast.error("Failed to add education.");
+      toast.error(apiMessage(error, "Failed to add education."));
     }
+    return added;
   };
 
   // =====================================
@@ -93,19 +115,17 @@ export default function FreelancerEducation() {
           <div className="fr-row fr-two-col">
             <input
               className="fr-input"
-              placeholder="Degree (e.g., BSc Computer Science)"
+              placeholder="Degree * (e.g., BCom, MBA Finance)"
               value={entry.degree}
-              onChange={(e) => setEntry({ ...entry, degree: e.target.value })}
+              onChange={(e) => setField("degree", e.target.value)}
               required
             />
 
             <input
               className="fr-input"
-              placeholder="Institution (e.g., VIT, IIT)"
+              placeholder="Institution * (e.g., Christ University)"
               value={entry.institution}
-              onChange={(e) =>
-                setEntry({ ...entry, institution: e.target.value })
-              }
+              onChange={(e) => setField("institution", e.target.value)}
               required
             />
           </div>
@@ -113,28 +133,39 @@ export default function FreelancerEducation() {
           <div className="fr-row fr-two-col">
             <input
               className="fr-input"
-              placeholder="Start year (e.g., 2020)"
+              placeholder="Start year * (e.g., 2020)"
+              inputMode="numeric"
+              maxLength={4}
               value={entry.start_year}
-              onChange={(e) =>
-                setEntry({ ...entry, start_year: e.target.value })
-              }
+              onChange={(e) => setField("start_year", e.target.value.replace(/\D/g, "").slice(0, 4))}
+              required
             />
 
             <input
               className="fr-input"
-              placeholder="End year (e.g., 2023)"
+              placeholder="End year * (e.g., 2023)"
+              inputMode="numeric"
+              maxLength={4}
               value={entry.end_year}
-              onChange={(e) => setEntry({ ...entry, end_year: e.target.value })}
+              onChange={(e) => setField("end_year", e.target.value.replace(/\D/g, "").slice(0, 4))}
+              required
             />
           </div>
 
+          {Object.values(errors).filter(Boolean).map((m) => <p key={m} className="fr-error-text">{m}</p>)}
           <div className="fr-actions">
             <button className="fr-btn fr-btn-primary">Add +</button>
           </div>
 
           <div className="fr-actions" style={{ marginTop: 12 }}>
             <button type="button" className="fr-btn" onClick={() => navigate('/candidate-dashboard/freelancer/professional-details')}>Previous: Professional Details</button>
-            <button type="button" className="fr-btn fr-btn-primary" onClick={() => navigate('/candidate-dashboard/freelancer/availability')}>Next: Availability</button>
+            <button type="button" className="fr-btn fr-btn-primary" onClick={async () => {
+              // Details typed in the form but not added yet are added automatically.
+              const typed = Object.values(entry).some((v) => String(v).trim());
+              if (typed && !(await handleAdd())) return;
+              if (!typed && !list.length) return toast.error("Add at least one education record before continuing.");
+              navigate('/candidate-dashboard/freelancer/availability');
+            }}>Next: Availability</button>
           </div>
         </form>
 
@@ -155,6 +186,7 @@ export default function FreelancerEducation() {
                 </div>
 
                 <button
+                  type="button"
                   className="fr-btn fr-btn-ghost"
                   onClick={() => handleDelete(it.id)}
                 >

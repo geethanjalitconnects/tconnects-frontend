@@ -12,9 +12,9 @@ import "../travel.css";
 
 // Tabs are chosen from the "Travel" dropdown in the dashboard sidebar (?tab=...).
 const TABS = {
-  find: { label: "Find a traveler", help: "Book verified professionals who are already travelling to your city." },
-  bookings: { label: "My bookings", help: "Requests you've sent to travelers and work in progress." },
-  profile: { label: "Traveler profile", help: "Your verified traveler details. Needed before you can post trips." },
+  find: { label: "Find a Risk Professional", help: "Book verified professionals who are already travelling to your city." },
+  bookings: { label: "My bookings", help: "Requests you've sent to Risk Professionals and work in progress." },
+  profile: { label: "Risk Professional profile", help: "Your verified Risk Professional details. Needed before you can post trips." },
   trips: { label: "My trips", help: "Post where you are going next and manage your open trips." },
   requests: { label: "Work requests", help: "Requests from clients for your trips." },
 };
@@ -51,7 +51,7 @@ export default function TravelDashboard() {
         </div>
         {profile && (
           <span className={`mb-badge tone-${verified ? "success" : profile.status === "pending" ? "warning" : "muted"}`}>
-            Traveler: {profile.status_label}
+            Risk Professional: {profile.status_label}
           </span>
         )}
       </div>

@@ -130,7 +130,7 @@ export default function ChatThread({ engagementId, height = 420, onMessage }) {
   if (error) return <div className="mb-alert error"><i className="bi bi-exclamation-circle" /> {error}</div>;
   if (!msgs) return <p className="mb-muted">Loading messages…</p>;
 
-  const otherLabel = meta?.role === "client" ? "Traveler" : "Client";
+  const otherLabel = meta?.role === "client" ? "Risk Professional" : "Client";
 
   return (
     <div className="ft-chat">

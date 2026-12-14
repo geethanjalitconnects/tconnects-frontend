@@ -24,6 +24,7 @@ const ROUTES = {
 
 const FOOT = [
   { h: 'Explore', items: [
+    { l: 'Career paths', to: ROUTES.skills },
     { l: 'How it works', hash: 'solution' },
     { l: 'FAQs', hash: 'faq' },
     { l: 'For recruiters', to: ROUTES.start },

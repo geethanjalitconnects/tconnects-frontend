@@ -16,14 +16,14 @@ const TONES = {
 export const toneOf = (status) => TONES[status] || "muted";
 
 export const STATUS_HELP = {
-  requested: "Waiting for the traveler to reply.",
+  requested: "Waiting for the Risk Professional to reply.",
   negotiating: "Terms are being discussed.",
   agreed: "Terms agreed. Both sides sign the NDA, then the client pays. VConnects holds the money safely.",
-  paid: "Paid and held safely by VConnects. The traveler is doing the work.",
+  paid: "Paid and held safely by VConnects. The Risk Professional is doing the work.",
   submitted: "Work delivered. The client is reviewing it.",
-  completed: "Approved. The traveler's payment is released.",
+  completed: "Approved. The Risk Professional's payment is released.",
   disputed: "Under review by VConnects.",
-  declined: "Declined by the traveler.",
+  declined: "Declined by the Risk Professional.",
   cancelled: "Cancelled by the client.",
   refunded: "Refunded to the client.",
 };

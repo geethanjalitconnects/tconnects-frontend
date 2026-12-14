@@ -15,6 +15,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
 import useAccessStatus from "../../hooks/useAccessStatus";
 import api from "../../config/api";
+import useMyDetails from "../../hooks/useMyDetails";
 import "./MockInterview.css";
 
 /* ---------- display helpers ---------- */
@@ -68,6 +69,15 @@ export default function MockInterview() {
     if (user) loadUpcoming();
     else      setLoading(false);
   }, [user]);
+
+  // Pre-fill email and experience from the Profile page when they're still empty.
+  const myDetails = useMyDetails();
+  useEffect(() => {
+    if (!user) return;
+    const lvl = myDetails?.experience_level;
+    const exp = !lvl ? "" : ["fresher", "1_year", "2_years"].includes(lvl) ? "entry" : "mid";
+    setForm((f) => ({ ...f, email: f.email || myDetails?.email || user.email || "", experience: f.experience || exp }));
+  }, [user, myDetails]);
 
   const requireLogin = () => {
     if (!user) { navigate("/login", { state: { from: location.pathname } }); return false; }

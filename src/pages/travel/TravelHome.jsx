@@ -15,10 +15,10 @@ const TRUST = [
 ];
 
 const STEPS = [
-  ["Get verified", "Travelers add qualifications (CIA, CISA, FRM…), experience and proof. Clients add their details."],
-  ["Post a trip", "Destination city, dates, hours free, skills and hourly rate, with the RFT traveler declaration."],
+  ["Get verified", "Risk Professionals add qualifications (CIA, CISA, FRM…), experience and proof. Clients add their details."],
+  ["Post a trip", "Destination city, dates, hours free, skills and hourly rate, with the RFT Risk Professional declaration."],
   ["Search by city", "Clients filter trips by city, dates, skill and price."],
-  ["Request & agree", "Send the work, hours and deadline. The traveler accepts, declines or proposes new terms."],
+  ["Request & agree", "Send the work, hours and deadline. The Risk Professional accepts, declines or proposes new terms."],
   ["Sign & pay", "Both sign the NDA, then the client pays. VConnects holds the money safely."],
   ["Deliver, approve, rate", "Report uploaded, client approves, payment released. Both sides rate each other."],
 ];
@@ -67,19 +67,19 @@ export default function TravelHome() {
         <div className="mb-alert info" style={{ maxWidth: 640, margin: "0 auto" }}>
           <i className="bi bi-shield-check" />
           <span>
-            You're signed in as an admin. Manage traveler verification, disputes and payouts in{" "}
+            You're signed in as an admin. Manage Risk Professional verification, disputes and payouts in{" "}
             <Link to="/admin-dashboard/travel">FT admin</Link>.
           </span>
         </div>
       ) : (
         <>
           <div className="mentor-hero-actions" style={{ justifyContent: "center", margin: "6px 0 22px" }}>
-            <button type="button" className="mentor-btn mentor-btn-primary" onClick={openFind}>Find a traveler <span aria-hidden="true">→</span></button>
-            <button type="button" className="mentor-btn mentor-btn-outline" onClick={becomeTraveler}>Become a traveler</button>
+            <button type="button" className="mentor-btn mentor-btn-primary" onClick={openFind}>Find a Risk Professional <span aria-hidden="true">→</span></button>
+            <button type="button" className="mentor-btn mentor-btn-outline" onClick={becomeTraveler}>Become a Risk Professional</button>
           </div>
           {!user && (
             <p className="ft-note">
-              Browse travelers freely. Sign in with your candidate or recruiter account to send a request or become a traveler.
+              Browse Risk Professionals freely. Sign in with your candidate or recruiter account to send a request or become a Risk Professional.
               New here? <Link to="/register">Create an account</Link>
             </p>
           )}

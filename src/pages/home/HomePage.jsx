@@ -52,12 +52,19 @@ const PROBLEM = [
   'out', 'by', 'bots,', 'and', { h: 'nobody' }, 'tells', { img: chipMentor }, 'you', 'which', 'skills', 'actually', 'get', 'you', { h: 'hired.' }, { img: chipGroup },
 ];
 
-/* same photo, different framing per slide – swap `img` per slide if you have more photos */
+/* Impact slider photos: drop 1.jpg … 4.jpg into src/assets/impact/ (see README there).
+   A slide without its own photo falls back to a different crop of mentor-photo.jpg. */
+const IMPACT_PHOTOS = import.meta.glob('../../assets/impact/*.{jpg,jpeg,png,webp}', { eager: true, import: 'default' });
+const impactPhoto = (n) => Object.entries(IMPACT_PHOTOS).find(([path]) => new RegExp(`/${n}\\.(jpe?g|png|webp)$`, 'i').test(path))?.[1];
+const makeSlide = (n, big, cap, origin, zoom) => {
+  const own = impactPhoto(n);
+  return own ? { big, cap, img: own, origin: '50% 50%', zoom: 1 } : { big, cap, img: mentorPhoto, origin, zoom };
+};
 const SLIDES = [
-  { big: '6', cap: 'tools in one place', img: mentorPhoto, origin: '22% 30%', zoom: 1.7 },
-  { big: '1', cap: 'profile for every application', img: mentorPhoto, origin: '85% 30%', zoom: 1.7 },
-  { big: '1:1', cap: 'mentorship with real professionals', img: mentorPhoto, origin: '50% 50%', zoom: 1 },
-  { big: '0', cap: 'tabs to juggle', img: mentorPhoto, origin: '8% 25%', zoom: 1.9 },
+  makeSlide(1, '6', 'tools in one place', '22% 30%', 1.7),
+  makeSlide(2, '1', 'profile for every application', '85% 30%', 1.7),
+  makeSlide(3, '1:1', 'mentorship with real professionals', '50% 50%', 1),
+  makeSlide(4, '0', 'tabs to juggle', '8% 25%', 1.9),
 ];
 
 const FAQ = [
@@ -544,7 +551,7 @@ export default function HomePage({ currentUser = null }) {
               <div className="vc-photo">
                 <div className="vc-photo-in">
                   {SLIDES.map((s, i) => (
-                    <img key={i} src={s.img} alt="A mentor talking with a graduate" className={i === slide ? 'on' : ''}
+                    <img key={i} src={s.img} alt={`${s.big} ${s.cap}`} className={i === slide ? 'on' : ''}
                       style={{ transformOrigin: s.origin, '--z': s.zoom }} />
                   ))}
                 </div>

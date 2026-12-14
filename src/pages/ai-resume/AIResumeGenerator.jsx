@@ -7,7 +7,8 @@
  * All other logic preserved exactly.
  */
 
-import React, { useState, useRef, useContext } from "react";
+import React, { useState, useRef, useContext, useEffect } from "react";
+import useMyDetails from "../../hooks/useMyDetails";
 import { useNavigate } from "react-router-dom";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
@@ -209,6 +210,26 @@ export default function AIResumeGenerator() {
   const [error,           setError]            = useState("");
 
   const resumeRef = useRef();
+
+  // Pre-fill "Details" from the Profile page (only while it's empty).
+  const myDetails = useMyDetails();
+  useEffect(() => {
+    if (!myDetails) return;
+    const d = myDetails;
+    const text = [
+      d.full_name && `Name: ${d.full_name}`,
+      d.email && `Email: ${d.email}`,
+      d.phone && `Phone: ${d.phone}`,
+      d.location && `Location: ${d.location}`,
+      d.skills?.length && `Skills: ${d.skills.join(", ")}`,
+      d.bio && `About: ${d.bio}`,
+    ].filter(Boolean).join("\n");
+    setUserInfo((cur) => cur || text);
+    if (d.experience_level) {
+      const map = { fresher: "fresher", "1_year": "junior", "2_years": "junior", "3_years": "intermediate", "4_plus": "intermediate" };
+      if (map[d.experience_level]) setExperienceLevel(map[d.experience_level]);
+    }
+  }, [myDetails]);
 
   // ── CHANGE 2: Gate moved here — redirect to /pricing if not paid ─────────
   const handleGenerate = async () => {

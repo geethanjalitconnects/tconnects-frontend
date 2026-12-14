@@ -3,6 +3,8 @@ import api from "../../../config/api";
 import toast from "react-hot-toast";
 import "./Freelancer.css";
 import { useNavigate } from "react-router-dom";
+import { apiMessage, isLinkedIn, isUrl } from "./freelancerRules";
+import useAutoSaveNav from "./useAutoSaveNav";
 
 export default function FreelancerSocialLinks() {
   const [data, setData] = useState({
@@ -14,6 +16,9 @@ export default function FreelancerSocialLinks() {
   });
 
   const [reviewerEmail, setReviewerEmail] = useState("");
+  const [errors, setErrors] = useState({});
+  const links = { linkedin_url: data.linkedin_url.trim(), github_url: data.github_url.trim(), portfolio_url: data.portfolio_url.trim() };
+  const nav = useAutoSaveNav(links, () => saveLinks());
   const navigate = useNavigate();
 
   // ======================================================
@@ -24,6 +29,7 @@ export default function FreelancerSocialLinks() {
       try {
         const res = await api.get("/api/profiles/freelancer/social-links/");
 
+        nav.markSaved({ linkedin_url: (res.data.linkedin_url || "").trim(), github_url: (res.data.github_url || "").trim(), portfolio_url: (res.data.portfolio_url || "").trim() });
         setData({
           linkedin_url: res.data.linkedin_url || "",
           github_url: res.data.github_url || "",
@@ -51,17 +57,27 @@ export default function FreelancerSocialLinks() {
   // ======================================================
   // 2️⃣ SAVE SOCIAL LINKS (PATCH)
   // ======================================================
+  // LinkedIn is required; GitHub and portfolio are checked only when filled in.
   const saveLinks = async () => {
+    const e = {};
+    if (!isLinkedIn(data.linkedin_url)) e.linkedin_url = "Enter your LinkedIn profile link (https://linkedin.com/in/…).";
+    if (data.github_url && !isUrl(data.github_url)) e.github_url = "Enter a full link starting with https://";
+    if (data.portfolio_url && !isUrl(data.portfolio_url)) e.portfolio_url = "Enter a full link starting with https://";
+    setErrors(e);
+    if (Object.keys(e).length) { toast.error(Object.values(e)[0]); return false; }
     try {
       await api.patch("/api/profiles/freelancer/social-links/", {
-        linkedin_url: data.linkedin_url,
-        github_url: data.github_url,
-        portfolio_url: data.portfolio_url
+        linkedin_url: data.linkedin_url.trim(),
+        github_url: data.github_url.trim() || null,
+        portfolio_url: data.portfolio_url.trim() || null
       });
 
       toast.success("Social links updated!");
+      nav.markSaved(links);
+      return true;
     } catch (error) {
-      toast.error("Failed to update social links.");
+      toast.error(apiMessage(error, "Failed to update social links."));
+      return false;
     }
   };
 
@@ -85,7 +101,7 @@ export default function FreelancerSocialLinks() {
 
         {/* SOCIAL LINKS SECTION */}
         <div className="fr-row">
-          <label className="fr-label">LinkedIn URL</label>
+          <label className="fr-label">LinkedIn URL *</label>
           <input
             className="fr-input"
             value={data.linkedin_url}
@@ -94,10 +110,11 @@ export default function FreelancerSocialLinks() {
             }
             placeholder="https://linkedin.com/in/yourname"
           />
+          {errors.linkedin_url && <p className="fr-error-text">{errors.linkedin_url}</p>}
         </div>
 
         <div className="fr-row">
-          <label className="fr-label">GitHub URL</label>
+          <label className="fr-label">GitHub URL (optional)</label>
           <input
             className="fr-input"
             value={data.github_url}
@@ -106,10 +123,11 @@ export default function FreelancerSocialLinks() {
             }
             placeholder="https://github.com/yourname"
           />
+          {errors.github_url && <p className="fr-error-text">{errors.github_url}</p>}
         </div>
 
         <div className="fr-row">
-          <label className="fr-label">Portfolio URL</label>
+          <label className="fr-label">Portfolio URL (optional)</label>
           <input
             className="fr-input"
             value={data.portfolio_url}
@@ -118,9 +136,10 @@ export default function FreelancerSocialLinks() {
             }
             placeholder="https://yourportfolio.com"
           />
+          {errors.portfolio_url && <p className="fr-error-text">{errors.portfolio_url}</p>}
         </div>
 
-        <button className="fr-btn fr-btn-primary" onClick={saveLinks}>
+        <button type="button" className="fr-btn fr-btn-primary" onClick={saveLinks}>
           Save Links
         </button>
 
@@ -175,8 +194,8 @@ export default function FreelancerSocialLinks() {
         
         <div style={{ marginTop: 12 }}>
           <div className="fr-actions">
-            <button type="button" className="fr-btn" onClick={() => navigate('/candidate-dashboard/freelancer/payment-method')}>Previous: Payment Method</button>
-            <button type="button" className="fr-btn fr-btn-primary" onClick={() => navigate('/candidate-dashboard/freelancer/profile-preview')}>Next: Profile Preview</button>
+            <button type="button" className="fr-btn" onClick={() => nav.go('/candidate-dashboard/freelancer/payment-method', { back: true })}>Previous: Payment Method</button>
+            <button type="button" className="fr-btn fr-btn-primary" disabled={nav.busy} onClick={() => nav.go('/candidate-dashboard/freelancer/profile-preview')}>{nav.busy ? "Saving…" : "Next: Profile Preview"}</button>
           </div>
         </div>
       </div>

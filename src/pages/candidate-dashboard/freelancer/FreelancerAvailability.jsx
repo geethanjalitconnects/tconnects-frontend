@@ -3,6 +3,8 @@ import api from "../../../config/api";
 import toast from "react-hot-toast";
 import "./Freelancer.css";
 import { useNavigate } from "react-router-dom";
+import { apiMessage } from "./freelancerRules";
+import useAutoSaveNav from "./useAutoSaveNav";
 
 export default function FreelancerAvailability() {
   const [loading, setLoading] = useState(true);
@@ -19,6 +21,8 @@ export default function FreelancerAvailability() {
   };
 
   const [state, setState] = useState(defaultState);
+  const [error, setError] = useState("");
+  const nav = useAutoSaveNav(state, () => save());
 
   const daysList = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -32,7 +36,7 @@ export default function FreelancerAvailability() {
         const data = res.data;
 
         // FIX: Map all fields explicitly (prevents missing timezone)
-        setState({
+        const loaded = {
           is_available: data.is_available ?? true,
           is_occupied: data.is_occupied ?? false,
           available_from: data.available_from || "",
@@ -41,7 +45,9 @@ export default function FreelancerAvailability() {
           available_days: Array.isArray(data.available_days)
             ? data.available_days
             : [],
-        });
+        };
+        setState(loaded);
+        nav.markSaved(loaded);
       } catch (error) {
         console.error(error);
         toast.error("Unable to load availability.");
@@ -68,15 +74,30 @@ export default function FreelancerAvailability() {
   // ======================================================
   // 3️⃣ SAVE AVAILABILITY (PATCH)
   // ======================================================
-  const save = async (e) => {
-    e.preventDefault();
+  // Every field is required: hours (end after start), time zone and at least one day.
+  const problems = () => {
+    if (!state.available_from) return "Choose the time you're available from.";
+    if (!state.available_to) return "Choose the time you're available until.";
+    if (state.available_to <= state.available_from) return "The end time must be after the start time.";
+    if (!state.time_zone) return "Choose your time zone.";
+    if (!state.available_days.length) return "Pick at least one available day.";
+    return "";
+  };
 
+  const save = async (e) => {
+    e?.preventDefault();
+    const p = problems();
+    setError(p);
+    if (p) { toast.error(p); return false; }
     try {
       await api.patch("/api/profiles/freelancer/availability/", state);
       toast.success("Availability updated!");
-    } catch (error) {
-      console.error(error);
-      toast.error("Failed to update availability.");
+      nav.markSaved(state);
+      return true;
+    } catch (err) {
+      console.error(err);
+      toast.error(apiMessage(err, "Failed to update availability."));
+      return false;
     }
   };
 
@@ -122,7 +143,7 @@ export default function FreelancerAvailability() {
         {/* AVAILABLE HOURS */}
         <div className="fr-row fr-two-col">
           <div>
-            <label className="fr-label">Available from</label>
+            <label className="fr-label">Available from *</label>
             <input
               type="time"
               className="fr-input"
@@ -134,7 +155,7 @@ export default function FreelancerAvailability() {
           </div>
 
           <div>
-            <label className="fr-label">Available to</label>
+            <label className="fr-label">Available to *</label>
             <input
               type="time"
               className="fr-input"
@@ -166,7 +187,7 @@ export default function FreelancerAvailability() {
 
         {/* WORKING DAYS */}
         <div className="fr-row">
-          <label className="fr-label">Available days</label>
+          <label className="fr-label">Available days *</label>
           <div className="fr-days-grid">
             {daysList.map((day) => (
               <div
@@ -182,6 +203,7 @@ export default function FreelancerAvailability() {
           </div>
         </div>
 
+        {error && <p className="fr-error-text">{error}</p>}
         {/* ACTION BUTTONS */}
         <div className="fr-actions">
           <button type="submit" className="fr-btn fr-btn-primary">
@@ -201,9 +223,7 @@ export default function FreelancerAvailability() {
           <button
             type="button"
             className="fr-btn"
-            onClick={() =>
-              navigate("/candidate-dashboard/freelancer/education")
-            }
+            onClick={() => nav.go("/candidate-dashboard/freelancer/education", { back: true })}
           >
             Previous: Education
           </button>
@@ -211,11 +231,10 @@ export default function FreelancerAvailability() {
           <button
             type="button"
             className="fr-btn fr-btn-primary"
-            onClick={() =>
-              navigate("/candidate-dashboard/freelancer/payment-method")
-            }
+            disabled={nav.busy}
+            onClick={() => nav.go("/candidate-dashboard/freelancer/payment-method")}
           >
-            Next: Payment Method
+            {nav.busy ? "Saving…" : "Next: Payment Method"}
           </button>
         </div>
       </form>

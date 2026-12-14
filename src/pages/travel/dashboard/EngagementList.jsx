@@ -24,7 +24,7 @@ export default function EngagementList({ role, openId, onOpenChange }) {
         <div className="mb-empty">
           <i className={`bi bi-${isClient ? "briefcase" : "inbox"}`} />
           <h3>{status === "open" ? (isClient ? "No active bookings" : "No work requests yet") : "Nothing closed yet"}</h3>
-          <p>{isClient ? "Find a traveler going to your city and send a request." : "Requests from clients for your posted trips will appear here."}</p>
+          <p>{isClient ? "Find a Risk Professional going to your city and send a request." : "Requests from clients for your posted trips will appear here."}</p>
         </div>
       )}
 
@@ -34,7 +34,7 @@ export default function EngagementList({ role, openId, onOpenChange }) {
             <div className="mb-avatar"><i className="bi bi-geo-alt" /></div>
             <div className="mb-card-main">
               <h3>{e.title}</h3>
-              <p>{e.city} · {shortRange(e.trip_dates[0], e.trip_dates[1])} · {isClient ? "Traveler" : "Client"}: {e.counterpart}</p>
+              <p>{e.city} · {shortRange(e.trip_dates[0], e.trip_dates[1])} · {isClient ? "Risk Professional" : "Client"}: {e.counterpart}</p>
               <div className="mb-card-meta">
                 <span className={`mb-badge tone-${toneOf(e.status)}`}>{e.status_label}</span>
                 <span className="mb-muted mb-mono">{e.reference}</span>

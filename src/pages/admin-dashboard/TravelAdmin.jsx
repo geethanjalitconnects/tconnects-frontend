@@ -14,9 +14,9 @@ import { confirmDialog } from "../../components/ConfirmDialog";
 
 const A = travelApi.admin;
 const TABS = [
-  { key: "travelers", label: "Traveler verification", icon: "bi-patch-check" },
+  { key: "travelers", label: "Risk Professional verification", icon: "bi-patch-check" },
   { key: "bookings", label: "Bookings & disputes", icon: "bi-briefcase" },
-  { key: "payouts", label: "Traveler payouts", icon: "bi-wallet2" },
+  { key: "payouts", label: "Risk Professional payouts", icon: "bi-wallet2" },
 ];
 const Badge = ({ s, label }) => <span className={`mb-badge tone-${toneOf(s)}`}>{label || String(s).replace(/^./, (c) => c.toUpperCase())}</span>;
 
@@ -53,10 +53,10 @@ function Travelers({ onAuth }) {
 
   const decide = async (t, decision) => {
     const n = (note[t.id] || "").trim();
-    if (decision !== "verify" && !n) return toast.error("Write a note for the traveler first (emailed to them).");
+    if (decision !== "verify" && !n) return toast.error("Write a note for the Risk Professional first (emailed to them).");
     try {
       await A.review(t.id, decision, n, ADMIN_CFG);
-      toast.success(decision === "verify" ? "Traveler verified." : decision === "reject" ? "Sent back to the traveler." : "Traveler suspended.");
+      toast.success(decision === "verify" ? "Risk Professional verified." : decision === "reject" ? "Sent back to the Risk Professional." : "Risk Professional suspended.");
       list.reload();
     } catch (e) {
       toast.error(apiError(e));
@@ -94,7 +94,7 @@ function Travelers({ onAuth }) {
               {t.review_note && <><dt>Last note</dt><dd>{t.review_note}</dd></>}
             </dl>
             <div className="mb-inline-form">
-              <input style={{ border: "1px solid #cfe3ea", borderRadius: 9, padding: "8px 10px", font: "inherit" }} placeholder="Note to the traveler (required to reject or suspend)"
+              <input style={{ border: "1px solid #cfe3ea", borderRadius: 9, padding: "8px 10px", font: "inherit" }} placeholder="Note to the Risk Professional (required to reject or suspend)"
                 value={note[t.id] || ""} onChange={(e) => setNote({ ...note, [t.id]: e.target.value })} />
               <div className="mb-actions">
                 {t.status !== "verified" && t.status !== "suspended" && <button className="mb-btn primary" onClick={() => decide(t, "verify")}><i className="bi bi-patch-check" /> Verify</button>}
@@ -120,8 +120,8 @@ function BookingDetail({ id, onClose, onDone }) {
   const resolve = async (outcome) => {
     if (!note.trim()) return toast.error("Write the resolution first (shared with both sides).");
     if (!(await confirmDialog(outcome === "release"
-      ? { title: "Release the payment?", message: "The traveler will be paid for this booking.", confirmText: "Release payment" }
-      : { title: "Refund the client?", message: "The client gets a full refund and the traveler is not paid.", confirmText: "Refund in full", danger: true }))) return;
+      ? { title: "Release the payment?", message: "The Risk Professional will be paid for this booking.", confirmText: "Release payment" }
+      : { title: "Refund the client?", message: "The client gets a full refund and the Risk Professional is not paid.", confirmText: "Refund in full", danger: true }))) return;
     setBusy(true);
     try {
       setD(await A.resolve(id, outcome, note.trim(), ADMIN_CFG));
@@ -148,8 +148,8 @@ function BookingDetail({ id, onClose, onDone }) {
               <dl className="mb-kv">
                 <dt>City</dt><dd>{d.city}</dd>
                 <dt>Client</dt><dd>{d.client.name} · {d.client.email}</dd>
-                <dt>Traveler</dt><dd>{d.traveler.name} · {d.traveler.email}</dd>
-                <dt>Amount</dt><dd>{inr(d.amount)} <span className="mb-muted">(fee {inr(d.commission)} · traveler {inr(d.traveler_amount)})</span></dd>
+                <dt>Risk Professional</dt><dd>{d.traveler.name} · {d.traveler.email}</dd>
+                <dt>Amount</dt><dd>{inr(d.amount)} <span className="mb-muted">(fee {inr(d.commission)} · Risk Professional {inr(d.traveler_amount)})</span></dd>
                 <dt>Payment</dt><dd>{d.payment ? <><Badge s={d.payment.status} /> <span className="mb-mono">{d.payment.razorpay_payment_id}</span></> : "—"}</dd>
                 <dt>Payout</dt><dd>{d.payout ? <><Badge s={d.payout.status} /> {inr(d.payout.amount)}</> : "—"}</dd>
               </dl>
@@ -166,7 +166,7 @@ function BookingDetail({ id, onClose, onDone }) {
                   <div className="mb-inline-form">
                     <label className="mb-field"><span>Resolution note (shared with both sides)</span><textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} /></label>
                     <div className="mb-actions">
-                      <button className="mb-btn primary" disabled={busy} onClick={() => resolve("release")}>Release to traveler</button>
+                      <button className="mb-btn primary" disabled={busy} onClick={() => resolve("release")}>Release to Risk Professional</button>
                       <button className="mb-btn danger" disabled={busy} onClick={() => resolve("refund")}>Refund client</button>
                     </div>
                   </div>
@@ -205,7 +205,7 @@ function Bookings({ onAuth }) {
       </form>
       <div className="mb-table-wrap">
         <table className="mb-table">
-          <thead><tr><th>Reference</th><th>Work</th><th>Client</th><th>Traveler</th><th>Status</th><th className="mb-num">Amount</th><th>Updated</th></tr></thead>
+          <thead><tr><th>Reference</th><th>Work</th><th>Client</th><th>Risk Professional</th><th>Status</th><th className="mb-num">Amount</th><th>Updated</th></tr></thead>
           <tbody>
             {list.rows.map((e) => (
               <tr key={e.id} className="clickable" onClick={() => setOpen(e.id)}>
@@ -239,7 +239,7 @@ function Payouts({ onAuth }) {
     if (!v) return toast.error("Enter the UPI / bank reference (UTR) first.");
     try {
       await A.markPaid(p.id, v, ADMIN_CFG);
-      toast.success("Marked as paid. The traveler has been emailed.");
+      toast.success("Marked as paid. The Risk Professional has been emailed.");
       list.reload();
     } catch (e) {
       toast.error(apiError(e));
@@ -252,11 +252,11 @@ function Payouts({ onAuth }) {
         <select value={status} onChange={(e) => setStatus(e.target.value)}>
           {[["eligible", "Ready to pay"], ["held", "Held safely by VConnects"], ["paid", "Paid"], ["cancelled", "Cancelled"], ["all", "All"]].map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
-        <span className="mb-muted" style={{ alignSelf: "center" }}>Pay the traveler's UPI ID from your bank, then record the UTR here.</span>
+        <span className="mb-muted" style={{ alignSelf: "center" }}>Pay the Risk Professional's UPI ID from your bank, then record the UTR here.</span>
       </div>
       <div className="mb-table-wrap">
         <table className="mb-table">
-          <thead><tr><th>Booking</th><th>Traveler</th><th>UPI ID</th><th className="mb-num">Amount</th><th>Status</th><th>Action</th></tr></thead>
+          <thead><tr><th>Booking</th><th>Risk Professional</th><th>UPI ID</th><th className="mb-num">Amount</th><th>Status</th><th>Action</th></tr></thead>
           <tbody>
             {list.rows.map((p) => (
               <tr key={p.id}>
@@ -300,7 +300,7 @@ export default function TravelAdmin() {
               <div>
                 <span className="mb-kicker">VConnects admin</span>
                 <h1>Freelance Travel (FT)</h1>
-                <p>Verify travelers, resolve disputes and pay out travelers.</p>
+                <p>Verify Risk Professionals, resolve disputes and pay out Risk Professionals.</p>
               </div>
             </div>
             <Summary onAuth={onAuth} />

@@ -3,10 +3,13 @@ import api from "../../../config/api";
 import toast from "react-hot-toast";
 import "./Freelancer.css";
 import { useNavigate } from "react-router-dom";
+import useAutoSaveNav from "./useAutoSaveNav";
+import { ACCOUNT_RE, apiMessage, IFSC_RE, UPI_RE } from "./freelancerRules";
 
 export default function FreelancerPayment() {
   const [methods, setMethods] = useState([]);
   const [loading, setLoading] = useState(true);
+  const nav = useAutoSaveNav(methods, () => saveAll());
   const navigate = useNavigate();
 
   // Empty new entry template (only UI, no API yet)
@@ -26,7 +29,9 @@ export default function FreelancerPayment() {
     const loadMethods = async () => {
       try {
         const res = await api.get("/api/profiles/freelancer/payment-methods/");
-        setMethods(Array.isArray(res.data) ? res.data : []);
+        const loaded = Array.isArray(res.data) ? res.data : [];
+        setMethods(loaded);
+        nav.markSaved(loaded);
       } catch (error) {
         toast.error("Unable to load payment methods.");
         setMethods([]);
@@ -52,21 +57,20 @@ export default function FreelancerPayment() {
   // ======================================================
   // 3️⃣ VALIDATE BEFORE API CALL
   // ======================================================
-  const validate = (m) => {
+  // Every field is required and checked for the right format.
+  const validate = (m, i) => {
+    const n = methods.length > 1 ? ` (method ${i + 1})` : "";
     if (m.payment_type === "UPI") {
-      if (!m.upi_id) {
-        toast.error("UPI ID is required.");
+      if (!UPI_RE.test((m.upi_id || "").trim())) {
+        toast.error(`Enter a valid UPI ID, e.g. name@okhdfcbank${n}.`);
         return false;
       }
     }
-
     if (m.payment_type === "Bank") {
-      if (!m.account_holder_name || !m.account_number || !m.ifsc_code) {
-        toast.error("Please fill all bank details.");
-        return false;
-      }
+      if (!(m.account_holder_name || "").trim()) { toast.error(`Enter the account holder name${n}.`); return false; }
+      if (!ACCOUNT_RE.test((m.account_number || "").replace(/\s/g, ""))) { toast.error(`Enter a valid account number, 9–18 digits${n}.`); return false; }
+      if (!IFSC_RE.test((m.ifsc_code || "").trim().toUpperCase())) { toast.error(`Enter a valid IFSC code, e.g. SBIN0001234${n}.`); return false; }
     }
-
     return true;
   };
 
@@ -109,11 +113,15 @@ export default function FreelancerPayment() {
   // 7️⃣ SAVE ALL (POST new + PATCH existing)
   // ======================================================
   const saveAll = async (e) => {
-    e.preventDefault();
+    e?.preventDefault();
 
+    if (!methods.length) {
+      toast.error("Add at least one payment method.");
+      return false;
+    }
+    for (let i = 0; i < methods.length; i++) if (!validate(methods[i], i)) return false;
     try {
       for (const method of methods) {
-        if (!validate(method)) return;
 
         const payload = normalize({
           payment_type: method.payment_type,
@@ -142,10 +150,14 @@ export default function FreelancerPayment() {
         }
       }
 
+      setMethods((prev) => [...prev]); // show the new ids
+      nav.markSaved(methods);
       toast.success("Payment methods saved successfully!");
+      return true;
     } catch (error) {
       console.log(error.response?.data);
-      toast.error("Failed to save payment methods.");
+      toast.error(apiMessage(error, "Failed to save payment methods."));
+      return false;
     }
   };
 
@@ -261,8 +273,13 @@ export default function FreelancerPayment() {
           </button>
         </div>
         <div className="fr-actions" style={{ marginTop: 12 }}>
-          <button type="button" className="fr-btn" onClick={() => navigate('/candidate-dashboard/freelancer/availability')}>Previous: Availability</button>
-          <button type="button" className="fr-btn fr-btn-primary" onClick={() => navigate('/candidate-dashboard/freelancer/social-links')}>Next: Social Links</button>
+          <button type="button" className="fr-btn" onClick={() => nav.go('/candidate-dashboard/freelancer/availability', { back: true })}>Previous: Availability</button>
+          <button type="button" className="fr-btn fr-btn-primary" disabled={nav.busy} onClick={async () => {
+            // Unsaved changes are saved first; at least one saved method is needed to continue.
+            if (!methods.length) return toast.error("Add at least one payment method before continuing.");
+            if (!nav.dirty() && !methods.some((m) => m.id)) return toast.error("Save at least one payment method before continuing.");
+            nav.go('/candidate-dashboard/freelancer/social-links');
+          }}>{nav.busy ? "Saving…" : "Next: Social Links"}</button>
         </div>
       </form>
     </div>

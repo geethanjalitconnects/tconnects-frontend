@@ -122,7 +122,7 @@ export default function EngagementDrawer({ id, onClose, onChanged }) {
     if (!d) return <p className="mb-muted">Loading…</p>;
     const isClient = d.role === "client";
     const can = d.can;
-    const theirLabel = isClient ? "the traveler" : "the client";
+    const theirLabel = isClient ? "the Risk Professional" : "the client";
     const pending = d.pending_offer;
 
     return (
@@ -139,7 +139,7 @@ export default function EngagementDrawer({ id, onClose, onChanged }) {
           <dl className="mb-kv">
             <dt>City & dates</dt><dd>{d.trip.city} · {shortRange(d.trip.start_date, d.trip.end_date)}</dd>
             <dt>Deadline</dt><dd>{fmtDate(d.deadline)}</dd>
-            <dt>{isClient ? "Traveler" : "Client"}</dt>
+            <dt>{isClient ? "Risk Professional" : "Client"}</dt>
             <dd>
               {isClient ? <>{d.traveler.name} {d.traveler.verified && <span className="ft-verified"><i className="bi bi-patch-check-fill" /> Verified</span>}</>
                 : <>{d.client.name}{d.client.company_name ? ` · ${d.client.company_name}` : ""}</>}
@@ -198,7 +198,7 @@ export default function EngagementDrawer({ id, onClose, onChanged }) {
             <details style={{ marginTop: 10 }}>
               <summary className="mb-link-btn" style={{ cursor: "pointer" }}>Negotiation history ({d.offers.length})</summary>
               <div className="mb-list" style={{ marginTop: 8, gap: 8 }}>
-                {d.offers.map((o) => <OfferBox key={o.id} offer={o} label={`${o.by_role === d.role ? "You" : o.by_role === "client" ? "Client" : "Traveler"} · ${o.status}`} />)}
+                {d.offers.map((o) => <OfferBox key={o.id} offer={o} label={`${o.by_role === d.role ? "You" : o.by_role === "client" ? "Client" : "Risk Professional"} · ${o.status}`} />)}
               </div>
             </details>
           )}
@@ -209,7 +209,7 @@ export default function EngagementDrawer({ id, onClose, onChanged }) {
           <Section title="NDA & payment">
             <div className="ft-sig">
               <span className={d.nda.client_signed_at ? "ok" : "wait"}><i className={`bi bi-${d.nda.client_signed_at ? "check-circle-fill" : "circle"}`} /> Client {d.nda.client_signed_at ? `signed ${fmtDate(d.nda.client_signed_at)}` : "not signed"}</span>
-              <span className={d.nda.traveler_signed_at ? "ok" : "wait"}><i className={`bi bi-${d.nda.traveler_signed_at ? "check-circle-fill" : "circle"}`} /> Traveler {d.nda.traveler_signed_at ? `signed ${fmtDate(d.nda.traveler_signed_at)}` : "not signed"}</span>
+              <span className={d.nda.traveler_signed_at ? "ok" : "wait"}><i className={`bi bi-${d.nda.traveler_signed_at ? "check-circle-fill" : "circle"}`} /> Risk Professional {d.nda.traveler_signed_at ? `signed ${fmtDate(d.nda.traveler_signed_at)}` : "not signed"}</span>
             </div>
             {can.sign_nda && (
               <form className="mb-inline-form" onSubmit={(e) => {
@@ -233,7 +233,7 @@ export default function EngagementDrawer({ id, onClose, onChanged }) {
             {can.pay && (
               <div className="mb-alert info" style={{ marginTop: 10, alignItems: "center" }}>
                 <i className="bi bi-safe" />
-                <span style={{ flex: 1 }}>Pay {inr(d.terms.amount)}. VConnects holds it safely and releases it to the traveler only after you approve the work.</span>
+                <span style={{ flex: 1 }}>Pay {inr(d.terms.amount)}. VConnects holds it safely and releases it to the Risk Professional only after you approve the work.</span>
                 <button className="mb-btn primary" disabled={busy} onClick={pay}>{busy ? "Opening…" : `Pay ${inr(d.terms.amount)}`}</button>
               </div>
             )}
@@ -250,7 +250,7 @@ export default function EngagementDrawer({ id, onClose, onChanged }) {
         {/* ---------------- Work ---------------- */}
         {["paid", "submitted", "completed", "disputed", "refunded"].includes(d.status) && (
           <Section title="Report & evidence">
-            {!d.deliverables.length && <p className="mb-muted">{isClient ? "The traveler hasn't uploaded files yet." : "Upload your report and any evidence, then submit."}</p>}
+            {!d.deliverables.length && <p className="mb-muted">{isClient ? "The Risk Professional hasn't uploaded files yet." : "Upload your report and any evidence, then submit."}</p>}
             <div className="mb-list" style={{ gap: 6 }}>
               {d.deliverables.map((f) => (
                 <div key={f.id} style={{ display: "flex", gap: 10, alignItems: "center", fontSize: ".86rem" }}>
@@ -280,12 +280,12 @@ export default function EngagementDrawer({ id, onClose, onChanged }) {
             )}
             {(can.approve || can.request_changes) && (
               <div className="mb-actions" style={{ marginTop: 10 }}>
-                <button className="mb-btn primary" disabled={busy} onClick={async () => (await confirmDialog({ title: "Approve the work?", message: "VConnects will release the payment to the traveler. Do this only if you're happy with the work.", confirmText: "Approve & release" })) && act(() => travelApi.approve(d.id), "Approved. Payment released.")}><i className="bi bi-check2-all" /> Approve & release payment</button>
+                <button className="mb-btn primary" disabled={busy} onClick={async () => (await confirmDialog({ title: "Approve the work?", message: "VConnects will release the payment to the Risk Professional. Do this only if you're happy with the work.", confirmText: "Approve & release" })) && act(() => travelApi.approve(d.id), "Approved. Payment released.")}><i className="bi bi-check2-all" /> Approve & release payment</button>
                 <button className="mb-btn" disabled={busy} onClick={() => openPanel("changes")}>Request changes</button>
               </div>
             )}
             {panel === "changes" && (
-              <form className="mb-inline-form" onSubmit={(e) => { e.preventDefault(); if (!form.text.trim()) return toast.error("Say what needs to change."); act(() => travelApi.requestChanges(d.id, form.text.trim()), "Sent to the traveler."); }}>
+              <form className="mb-inline-form" onSubmit={(e) => { e.preventDefault(); if (!form.text.trim()) return toast.error("Say what needs to change."); act(() => travelApi.requestChanges(d.id, form.text.trim()), "Sent to the Risk Professional."); }}>
                 <label className="mb-field"><span>What needs to change?</span><textarea rows={3} maxLength={1000} value={form.text} onChange={(e) => setForm({ text: e.target.value })} /></label>
                 <div className="mb-actions"><button type="button" className="mb-btn" onClick={() => setPanel("")}>Back</button><button className="mb-btn primary" disabled={busy}>Send</button></div>
               </form>
@@ -320,7 +320,7 @@ export default function EngagementDrawer({ id, onClose, onChanged }) {
                 <div className="mb-actions"><button className="mb-btn primary" disabled={busy}>Submit rating</button></div>
               </form>
             )}
-            {d.reviews.theirs && <p style={{ margin: "8px 0 0", fontSize: ".86rem" }}>{isClient ? "Traveler" : "Client"} rated you: <span className="ft-stars">{"★".repeat(d.reviews.theirs.rating)}</span> {d.reviews.theirs.comment}</p>}
+            {d.reviews.theirs && <p style={{ margin: "8px 0 0", fontSize: ".86rem" }}>{isClient ? "Risk Professional" : "Client"} rated you: <span className="ft-stars">{"★".repeat(d.reviews.theirs.rating)}</span> {d.reviews.theirs.comment}</p>}
           </Section>
         )}
 

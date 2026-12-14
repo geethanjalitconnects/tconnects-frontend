@@ -28,9 +28,9 @@ const MENTOR_SECTIONS = [
 
 // Travel dropdown: one item per tab of the Travel (FT) page.
 const TRAVEL_LINKS = [
-  { to: "/candidate-dashboard/travel?tab=find", label: "Find a traveler", tab: "find" },
+  { to: "/candidate-dashboard/travel?tab=find", label: "Find a Risk Professional", tab: "find" },
   { to: "/candidate-dashboard/travel?tab=bookings", label: "My bookings", tab: "bookings" },
-  { to: "/candidate-dashboard/travel?tab=profile", label: "Traveler profile", tab: "profile" },
+  { to: "/candidate-dashboard/travel?tab=profile", label: "Risk Professional profile", tab: "profile" },
   { to: "/candidate-dashboard/travel?tab=trips", label: "My trips", tab: "trips" },
   { to: "/candidate-dashboard/travel?tab=requests", label: "Work requests", tab: "requests" },
 ];

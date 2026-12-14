@@ -1,11 +1,12 @@
 // Become a traveler: a short, strict verification form. Only what's needed to verify and pay a traveler.
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { AuthContext } from "../../../context/AuthContext";
 import { travelApi } from "../../../services/travelApi";
 import { apiError } from "../../../services/mentorshipApi";
 import { fmtDate } from "../ftUtils";
 import MultiSelect from "./MultiSelect";
+import useMyDetails from "../../../hooks/useMyDetails";
 
 const UPI_RE = /^[\w.-]{2,64}@[A-Za-z]{2,32}$/;
 const PROOF_TYPES = ["application/pdf", "image/jpeg", "image/png"];
@@ -13,9 +14,9 @@ const PROOF_TYPES = ["application/pdf", "image/jpeg", "image/png"];
 const STATUS = {
   draft: ["pencil-square", "Not submitted yet", "Fill in the details below and submit them for verification."],
   pending: ["hourglass-split", "Verification in progress", "VConnects is checking your details. You'll get an email once it's done."],
-  verified: ["patch-check-fill", "Verified traveler", "You can post trips and receive work requests."],
+  verified: ["patch-check-fill", "Verified Risk Professional", "You can post trips and receive work requests."],
   rejected: ["x-octagon", "Not verified", "Fix the points below and submit again."],
-  suspended: ["slash-circle", "Suspended", "Your traveler profile is suspended. Contact VConnects support."],
+  suspended: ["slash-circle", "Suspended", "Your Risk Professional profile is suspended. Contact VConnects support."],
 };
 
 const fromProfile = (p) => ({
@@ -38,6 +39,13 @@ export default function BecomeTraveler({ options, profile, onSaved, onPostTrip }
   const [icon, title, text] = STATUS[status];
   const locked = status === "suspended";
   const canSubmit = ["draft", "rejected"].includes(status);
+  // Pre-fill years of experience from the Profile page when it's still empty here.
+  const myDetails = useMyDetails();
+  useEffect(() => {
+    if (!myDetails || myDetails.years_experience == null || locked) return;
+    setForm((f) => (f.years_experience === "" || f.years_experience == null ? { ...f, years_experience: myDetails.years_experience } : f));
+  }, [myDetails, locked]);
+
   const set = (k) => (v) => {
     setForm((f) => ({ ...f, [k]: v }));
     setErrors((e) => ({ ...e, [k]: undefined }));
@@ -122,7 +130,7 @@ export default function BecomeTraveler({ options, profile, onSaved, onPostTrip }
 
       <form className="mb-panel ft-form" onSubmit={(e) => { e.preventDefault(); save(canSubmit); }} noValidate>
         <div>
-          <h3>Traveler details</h3>
+          <h3>Risk Professional details</h3>
           <p className="mb-muted" style={{ margin: 0 }}>Only what clients and our verification team need. Your contact details are never shown before a paid booking.</p>
         </div>
 

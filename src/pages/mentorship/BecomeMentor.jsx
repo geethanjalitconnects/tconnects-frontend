@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { mentorshipApi } from "../../services/mentorshipApi";
 import "./mentorship.css";
 import "./booking/booking.css";
+import useMyDetails from "../../hooks/useMyDetails";
 
 const initial = {
   full_name: "",
@@ -536,6 +537,13 @@ export default function BecomeMentor() {
     if (!accountName) return;
     setForm((f) => (String(f.full_name || "").trim() ? f : { ...f, full_name: accountName }));
   }, [status?.full_name, user?.full_name]);
+  // Pre-fill city from the Profile page when it's still empty.
+  const myDetails = useMyDetails();
+  useEffect(() => {
+    const city = myDetails?.city;
+    if (!city) return;
+    setForm((f) => (String(f.city || "").trim() ? f : { ...f, city }));
+  }, [myDetails?.city]);
   const [options, setOptions] = useState(defaultOptions);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);

@@ -32,7 +32,7 @@ export default function TravelFind() {
   const beforeRequest = () => {
     if (isMember) return true;
     if (isAdmin) {
-      toast.error("Admin accounts can't book travelers. Use a candidate or recruiter account.");
+      toast.error("Admin accounts can't book Risk Professionals. Use a candidate or recruiter account.");
       return false;
     }
     toast("Sign in to send a request", { icon: "🔒" });
